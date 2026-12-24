@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>I Spy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/supabase-2.121.0.js" defer></script>
+<script type="module" src="host.js"></script>
+</head>
+<body>
+<main>
+<h1>Host</h1>
+<p id="message" role="status"></p>
+
+<form id="login" hidden>
+  <label>Email <input id="email" type="email" required autocomplete="username"></label>
+  <label>Password <input id="password" type="password" required autocomplete="current-password"></label>
+  <button>Log in</button>
+</form>
+
+<div id="panel" hidden>
+  <section>
+    <h2>Game</h2>
+    <p id="status"></p>
+    <button id="toggle"></button>
+    <form id="rename"><label>Event name <input id="title" required maxlength="60"></label><button>Save name</button></form>
+    <p>Guest link: <a id="link"></a></p>
+    <p><a href="screen.html">Open the big screen</a></p>
+    <button id="logout">Log out</button>
+  </section>
+  <section>
+    <h2>Prompts</h2>
+    <ul id="prompt-list"></ul>
+    <form id="add"><label>New prompt <input id="new-title" required maxlength="120"></label>
+      <label>Points <input id="new-points" type="number" min="1" max="1000" value="10" required></label>
+      <button>Add prompt</button></form>
+  </section>
+  <section>
+    <h2>Photos</h2>
+    <button id="download">Download all photos</button>
+    <div id="photos" class="grid"></div>
+  </section>
+</div>
+</main>
+</body>
+</html>
