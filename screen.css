@@ -1,0 +1,28 @@
+/* Everything is sized in rem, so the page scales with the display, from a laptop to a 4K TV. */
+html { font-size: clamp(10px, min(1.85vh, 1.04vw), 60px); }
+body { height: 100vh; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) 5.5rem / minmax(0, 1fr) 25rem; column-gap: 2.5rem; }
+figure { margin: 2rem 0 1.5rem 2.25rem; padding: 1.25rem; min-height: 0; display: flex; flex-direction: column; text-align: center; }
+figure img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+figcaption { padding-top: .9rem; font: 600 2.1rem/1.15 var(--hand); overflow-wrap: anywhere; text-wrap: balance; }
+
+/* Before the first photo, the brochure scene stands on the water. */
+body:has(#photo[hidden]) figure { margin: 0; padding: 7rem 2rem 0; background: url("assets/art/shore.webp") 50% 100% / 100% auto no-repeat; }
+body:has(#photo[hidden]) figure::before, body:has(#photo[hidden]) figure::after { content: none; }
+body:has(#photo[hidden]) figcaption { font-size: 3.5rem; }
+
+aside { gap: .75rem; padding: 2rem 2.25rem 1rem 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+h1 { font-size: 2.4rem; }
+.ink::after { border-width: max(2px, .13rem); }
+#ranking li { padding: .38rem 0; font-size: 1.5rem; }
+#ranking li::before { min-width: 1.4rem; }
+#ranking span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#ranking strong { font-size: 1.7rem; }
+#join { text-align: center; font: 600 1.7rem/1.2 var(--hand); }
+#qr svg { width: 14.5rem; height: 14.5rem; margin: 0 auto .4rem; border: 2px solid var(--ink); border-radius: 14px; }
+
+#qr:empty + p { display: none; }
+
+#water { grid-column: 1 / -1; background: var(--water); }
+#water img { height: 5rem; margin: -1rem 0 0 52%; }
+#message, #message:not(:empty) { position: fixed; top: 1rem; left: 1rem; }
+#message:not(:empty) { padding: .8rem 1.2rem; font-size: 1.4rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; }

@@ -34,6 +34,7 @@ function next() {
   if (!list.length) { $('caption').textContent = 'The first photo will appear here'; return; }
   const s = list[(list.findIndex(x => x.path === current) + 1) % list.length];
   current = s.path;
+  $('photo').onload = () => $('photo').animate([{ opacity: 0 }, { opacity: 1 }], 600);
   $('photo').src = photoUrl(db, s);
   $('photo').alt = s.title;
   $('caption').textContent = `${s.title}, by ${s.name}`;

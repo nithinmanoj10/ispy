@@ -5,7 +5,11 @@ import { rank } from './score.js';
 
 const db = connect('ispy-guest');
 const uploads = new Map(); // prompt id -> { text, file, failed }
+// One drawing and card colour per prompt, in order, then round again.
+const drawings = ['leaf', 'dinner', 'guitar', 'cottage', 'rings'];
 let state, me, chosenPrompt, shown;
+let openPrompt; // id of the prompt on the big card
+let justFound; // its photo gets a small entrance
 
 if (location.hash.length > 1) {
   $('code').value = location.hash.slice(1);
@@ -19,12 +23,13 @@ async function refresh() {
   const joined = Boolean(me && state.players.some(p => p.id === me));
   $('join').hidden = joined;
   $('game').hidden = !joined;
+  document.body.classList.toggle('playing', joined);
   if (joined) render();
 }
 
 function render() {
   // Redrawing only on a change keeps the page still while someone is using it.
-  const snapshot = JSON.stringify([state, [...uploads]]);
+  const snapshot = JSON.stringify([state, [...uploads], openPrompt]);
   if (snapshot === shown) return;
   shown = snapshot;
 
@@ -33,31 +38,83 @@ function render() {
   const ranking = rank(players, prompts, submissions);
   const row = ranking.find(r => r.id === me);
   $('title').textContent = game.title;
-  $('summary').textContent = `${row.name}: ${row.score} points, ${mine.size} of ${prompts.length} found`
+  $('points').hidden = false;
+  $('points').replaceChildren(el('strong', { textContent: row.score }), ' points');
+  $('summary').textContent = `${row.name}, ${mine.size} of ${prompts.length} found`
     + (game.is_open ? '' : '. The game is closed.');
 
-  $('prompt-list').replaceChildren(...prompts.map(prompt => {
+  // Redrawing replaces the buttons, so put the keyboard focus back afterwards.
+  const focused = document.activeElement?.id;
+  const next = prompts.find(p => !mine.has(p.id) && p.id !== openPrompt && !uploads.has(p.id));
+  if (!prompts.some(p => p.id === openPrompt)) openPrompt = (next ?? prompts[0])?.id;
+  renderPrompt(prompts.findIndex(p => p.id === openPrompt), mine, next);
+  $('prompt-list').replaceChildren(...prompts.map((prompt, i) => {
     const done = mine.get(prompt.id);
     const upload = uploads.get(prompt.id);
-    const item = el('li', { className: done ? 'done' : '' },
-      el('h2', { textContent: prompt.title }),
-      el('p', { textContent: `${prompt.points} points${done ? ' ✓' : ''}` }));
-    if (done) item.append(el('img', { src: photoUrl(db, done, '_t'), alt: 'Your photo' }));
-    if (upload) item.append(el('p', { className: upload.failed ? 'error' : '', textContent: upload.text }));
-    if (upload?.failed) item.append(el('button', { textContent: 'Try again', onclick: () => send(prompt.id, upload.file) }));
-    if (game.is_open && (!upload || upload.failed)) {
-      item.append(el('button', { textContent: done ? 'Change photo' : 'Add photo', onclick: () => pick(prompt.id) }));
-    }
-    return item;
+    const status = upload?.failed ? 'not sent' : upload ? 'sending' : done ? 'found' : 'not found yet';
+    const badge = upload?.failed ? 'alert' : done && !upload ? 'tick' : '';
+    const button = el('button', { id: `prompt-${prompt.id}`, className: `ink tint-${i % 5}${upload && !upload.failed ? ' sending' : ''}`,
+      ariaLabel: `${prompt.title}, ${status}`, ariaPressed: prompt.id === openPrompt, onclick: () => open(prompt.id) },
+      picture(i, done, '_t'));
+    if (badge) button.append(el('span', { className: `badge ${badge}`, innerHTML: icon(badge) }));
+    return el('li', {}, button);
   }));
+  if (focused) $(focused)?.focus({ preventScroll: true });
 
   $('ranking').replaceChildren(...ranking.map(r =>
     el('li', { className: r.id === me ? 'me' : '' }, el('span', { textContent: r.name }), el('strong', { textContent: r.score }))));
+  $('ranking').querySelector('.me')?.setAttribute('aria-current', 'true');
 
   $('photos').replaceChildren(...(submissions.length ? submissions.map(s =>
     el('button', { onclick: () => view(s) },
       el('img', { loading: 'lazy', src: photoUrl(db, s, '_t'), alt: `${s.title}, by ${s.name}` })))
     : ['No photos yet. Be the first!']));
+}
+
+const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+function picture(i, done, suffix) {
+  return done
+    ? el('img', { className: 'photo', src: photoUrl(db, done, suffix), alt: '' })
+    : el('img', { src: `assets/art/${drawings[i % 5]}.webp`, alt: '' });
+}
+
+function open(promptId) {
+  openPrompt = promptId;
+  justFound = undefined;
+  render();
+}
+
+function renderPrompt(i, mine, next) {
+  const card = $('prompt');
+  const prompt = state.prompts[i];
+  if (!prompt) {
+    card.className = 'ink tint-0';
+    card.replaceChildren(el('h2', { textContent: 'The prompts are on their way' }), el('p', { textContent: 'They will appear here by themselves.' }));
+    return;
+  }
+  const done = mine.get(prompt.id);
+  const upload = uploads.get(prompt.id);
+  const sending = upload && !upload.failed;
+  card.className = `ink tint-${i % 5}`;
+  const art = done
+    ? el('button', { id: 'my-photo', ariaLabel: 'See your photo larger', onclick: () => view(done) }, picture(i, done, ''))
+    : el('div', {}, picture(i));
+  art.className = `art${prompt.id === justFound ? ' fresh' : ''}`;
+  if (done) justFound = undefined;
+  card.replaceChildren(art,
+    el('h2', { className: prompt.title.length > 45 ? 'long' : '', textContent: prompt.title }),
+    el('p', { textContent: `${done ? 'Found! ' : ''}${prompt.points} points` }));
+
+  if (upload) card.append(el('p', { className: upload.failed ? 'error' : 'progress', role: 'status', textContent: upload.text }));
+  const action = (id, label, onclick, quiet, camera) => card.append(
+    el('button', { id, className: `ink${quiet ? ' quiet' : ''}`, onclick, innerHTML: camera ? icon('camera') : '' }, label));
+  if (upload?.failed) action('retry', 'Try again', () => send(prompt.id, upload.file));
+  else if ((done || sending) && next) action('next', 'Next prompt', () => open(next.id));
+  if (state.game.is_open && !sending) {
+    const quiet = Boolean(upload || done);
+    action('add', done ? 'Change photo' : upload ? 'Choose another photo' : 'Add photo', () => pick(prompt.id), quiet, !quiet);
+  }
 }
 
 function view(s) {
@@ -69,9 +126,15 @@ function view(s) {
 
 function pick(promptId) {
   chosenPrompt = promptId;
+  if (localStorage.getItem('ispy-tips-seen')) choose();
+  else $('tips').showModal();
+}
+function choose() {
+  localStorage.setItem('ispy-tips-seen', '1');
   $('photo-file').value = '';
   $('photo-file').click();
 }
+$('choose').onclick = choose;
 $('photo-file').onchange = () => { if ($('photo-file').files[0]) send(chosenPrompt, $('photo-file').files[0]); };
 
 // XMLHttpRequest because fetch can't report upload progress.
@@ -109,6 +172,7 @@ async function send(promptId, file) {
     await Promise.all([put('gallery', path, gallery), put('gallery', `${path}_t`, thumb)]);
     await must(db.rpc('submit_photo', { prompt_id: promptId }));
     uploads.delete(promptId);
+    justFound = promptId;
     render();
     await refresh().catch(console.error); // the photo is safe, the next refresh will show it
   } catch (error) {
@@ -134,6 +198,7 @@ for (const button of document.querySelectorAll('[data-tab]')) {
       other.setAttribute('aria-pressed', other === button);
       $(other.dataset.tab).hidden = other !== button;
     }
+    scrollTo(0, 0);
   };
 }
 

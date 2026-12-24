@@ -32,10 +32,10 @@ function render() {
 
   if (!$('prompt-list').contains(document.activeElement)) {
     $('prompt-list').replaceChildren(...prompts.map(prompt => {
-      const title = el('input', { value: prompt.title, required: true, maxLength: 120, ariaLabel: 'Prompt' });
-      const points = el('input', { type: 'number', min: 1, max: 1000, required: true, value: prompt.points, ariaLabel: 'Points' });
-      const form = el('form', { className: 'row' }, title, points, el('button', { textContent: 'Save' }),
-        el('button', { type: 'button', className: 'quiet', textContent: 'Delete', onclick: event => act(event.target, async () => {
+      const title = el('input', { className: 'ink', value: prompt.title, required: true, maxLength: 120, ariaLabel: 'Prompt' });
+      const points = el('input', { className: 'ink points', type: 'number', min: 1, max: 1000, required: true, value: prompt.points, ariaLabel: 'Points' });
+      const form = el('form', { className: 'row' }, title, points, el('button', { className: 'ink quiet', textContent: 'Save' }),
+        el('button', { type: 'button', className: 'ink quiet', textContent: 'Delete', onclick: event => act(event.target, async () => {
           if (submissions.some(s => s.prompt_id === prompt.id)) throw new Error('Remove the photos for this prompt first.');
           if (confirm(`Delete "${prompt.title}"?`)) await must(db.from('prompts').delete().eq('id', prompt.id));
         }) }));
@@ -48,17 +48,17 @@ function render() {
     }));
   }
 
-  $('photos').replaceChildren(...submissions.map(s => el('figure', {},
+  $('photos').replaceChildren(...(submissions.length ? submissions.map(s => el('figure', {},
     el('a', { href: photoUrl(db, s), target: '_blank' },
       el('img', { loading: 'lazy', src: photoUrl(db, s, '_t'), alt: s.title })),
     el('figcaption', { textContent: `${s.title}, by ${s.name}` }),
-    el('button', { className: 'quiet', textContent: 'Remove', onclick: event => act(event.target, async () => {
+    el('button', { className: 'ink quiet', textContent: 'Remove', onclick: event => act(event.target, async () => {
       if (!confirm(`Remove this photo by ${s.name}? This can't be undone.`)) return;
       // Files first: if that fails, the photo is still listed here to try again.
       await must(db.storage.from('gallery').remove([s.path, `${s.path}_t`]));
       await must(db.storage.from('originals').remove([s.path]));
       await must(db.from('submissions').delete().match({ player_id: s.player_id, prompt_id: s.prompt_id }));
-    }) }))));
+    }) }))) : ['No photos yet.']));
 }
 
 const act = (button, action) => busy(button, async () => {

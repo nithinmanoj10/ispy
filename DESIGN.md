@@ -1,0 +1,67 @@
+---
+name: I Spy
+colors:
+  ink: "#3a2218"
+  paper: "#fffdf6"
+  sky: "#d3e7ea"
+  water: "#b9d8de"
+  wave: "#8fb9c4"
+  roof: "#1f5a40"
+  leaf: "#dcebc7"
+  marigold: "#fbe5ae"
+  coral: "#f9d3c2"
+  error: "#8f1d12"
+typography:
+  display:
+    fontFamily: Grandstander
+    fontWeight: 700
+  body:
+    fontFamily: Andika
+    fontSize: 1.0625rem
+---
+
+# Design
+
+`style.css` holds the shared look for all three pages. `guest.css`, `host.css` and `screen.css` hold only that page's layout.
+
+## Overview
+
+The couple's brochure drawings brought to a phone: brown ink outlines and flat pastel colour that slips slightly outside the line. One main task per screen, with one green button.
+
+## Colors
+
+- Sky is the page. Water sits behind the join form.
+- Leaf, marigold and coral fill prompt cards, in prompt order.
+- Roof green is only for main buttons and "found" ticks. Text is always ink, or white on roof green.
+- Marigold also marks the guest's own leaderboard row.
+
+## Typography
+
+Grandstander for headings, buttons and labels. Andika, made for easy reading, for everything else. No text below 0.95rem. Both are served from `assets/fonts`.
+
+## Components
+
+- **`.ink`:** the outline and offset colour. Set the colour with `--fill`. Inputs use a plain border instead.
+- **Buttons:** green for the main action, `.quiet` (paper) for the alternative. At least 3rem tall.
+- **Prompt card:** drawing or photo, prompt, points, action.
+- **Prompt pictures:** a thick outline marks the open one, a tick marks found, a red mark means not sent.
+
+## Pages
+
+- **Guest:** one prompt at a time, tabs at the bottom.
+- **Big screen:** the photo on a paper mount, with the event name, top 5 and QR code beside it and the boat below. Before the first photo, the full brochure scene shows. Sized in rem, so it scales with the display.
+- **Host:** plain sections split by lines. One green button for each section's main action.
+
+## Artwork
+
+`assets/art` holds cut-outs of the couple's brochure images (made with Gemini). Drawings repeat after five prompts and are decorative.
+
+## Motion
+
+A newly sent photo settles into the card (off when the phone asks for reduced motion). Big screen photos fade in.
+
+## Do and don't
+
+- Keep photo tips in the dialog, shown once per phone.
+- Don't add shadows, gradients or extra accent colours.
+- Don't put pastel text on pastel backgrounds.

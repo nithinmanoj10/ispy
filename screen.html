@@ -4,21 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#d3e7ea">
 <title>I Spy</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="screen.css">
 <script src="vendor/supabase-2.121.0.js" defer></script>
 <script src="vendor/qrcode-2.0.4.js" defer></script>
 <script type="module" src="screen.js"></script>
 </head>
-<body class="screen">
+<body>
 <p id="message" role="status"></p>
-<figure><img id="photo" alt="" hidden><figcaption id="caption">The first photo will appear here</figcaption></figure>
+<figure class="ink"><img id="photo" alt="" hidden><figcaption id="caption">The first photo will appear here</figcaption></figure>
 <aside>
   <h1 id="title">I Spy</h1>
   <ol id="ranking"></ol>
-  <div id="qr"></div>
-  <p>Scan to join</p>
+  <div id="join"><div id="qr"></div><p>Scan to join</p></div>
 </aside>
+<div id="water"><img src="assets/art/boat.webp" alt=""></div>
 </body>
 </html>
