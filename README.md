@@ -1,8 +1,8 @@
 # Through Your Lens: photo scavenger hunt
 
 - `index.html`: the guest game
-- `host.html`: prompts, open/close, remove photos, download everything
-- `screen.html`: big screen with photos, top 5 and the join QR code
+- `host.html`: prompts, open/close, pick and show the winners, remove photos, download everything
+- `screen.html`: big screen with photos, then the winners, and the join QR code
 
 GitHub Pages serves these files. Supabase stores the players and photos.
 
@@ -26,6 +26,7 @@ GitHub Pages serves these files. Supabase stores the players and photos.
 6. Open `host.html` on the published site and log in. It shows the guest link. `screen.html` shows it as a QR code.
 
 If your database was made before photo captions existed, also run `supabase/captions.sql` once in the SQL Editor.
+If it was made before winners existed, run `supabase/winners.sql` too.
 
 ## Try it on this computer
 
@@ -45,4 +46,5 @@ delete from public.players;
 
 - The day before: open the host page. Free Supabase projects pause after a week without use.
 - Test one iPhone and one Android phone on the venue's network.
-- Afterwards: close the game, then download all photos on a computer. They arrive as one ZIP file.
+- When the time is up: close the game, pick a winner for each prompt on the host page, then press **Show the winners to everyone**.
+- Afterwards: download all photos on a computer. They arrive as one ZIP file.

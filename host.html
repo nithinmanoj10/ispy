@@ -8,11 +8,16 @@
 <title>Through Your Lens</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gallery.css">
 <link rel="stylesheet" href="host.css">
 <script src="vendor/supabase-2.121.0.js" defer></script>
 <script type="module" src="host.js"></script>
 </head>
 <body>
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</svg>
 <main>
 <h1>Host</h1>
 <p id="message" role="status"></p>
@@ -31,6 +36,7 @@
     <form id="rename" class="row"><label>Event name <input id="title" class="ink" required maxlength="60"></label><button class="ink quiet">Save name</button></form>
     <p>Guest link: <a id="link"></a></p>
     <p><a href="screen.html">Open the big screen</a></p>
+    <button id="download" class="ink quiet">Download all photos</button>
   </section>
   <section>
     <h2>Prompts</h2>
@@ -40,12 +46,35 @@
     <p class="small">To add a description, put a colon after the name, like this: <b>Movie Still: A photo that looks like a film.</b></p>
   </section>
   <section>
+    <h2>Winners</h2>
+    <p>Tap a photo below to see it larger and pick it, one for each prompt. Names stay hidden, even from you, until you show the winners to everyone.</p>
+    <ul id="winner-list"></ul>
+    <button id="reveal" class="ink"></button>
+    <p id="reveal-hint" class="small">Close the game first, at the top of this page.</p>
+  </section>
+  <section id="gallery">
     <h2>Photos</h2>
-    <button id="download" class="ink">Download all photos</button>
-    <div id="photos" class="grid"></div>
+    <div id="gallery-tabs"></div>
+    <div id="photos"></div>
   </section>
   <button id="logout" class="ink quiet">Log out</button>
 </div>
 </main>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <header><h2 id="viewer-title"></h2><p id="viewer-count" aria-live="polite"></p></header>
+  <div id="viewer-photos"></div>
+  <p id="viewer-error" class="error" role="alert"></p>
+  <form method="dialog">
+    <button type="button" id="previous" class="ink quiet" aria-label="Previous photo"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button type="button" id="pick" class="ink"></button>
+    <button type="button" id="following" class="ink quiet" aria-label="Next photo"><svg aria-hidden="true"><use href="#i-forward"/></svg></button>
+  </form>
+  <form method="dialog" class="more">
+    <button class="link" autofocus>Close</button>
+    <button type="button" id="remove-caption" class="link">Remove caption</button>
+    <button type="button" id="remove-photo" class="link">Remove photo</button>
+  </form>
+</dialog>
 </body>
 </html>

@@ -5,7 +5,8 @@
 create table public.game (
   id boolean primary key default true check (id), -- only one row can exist
   title text not null default 'Through Your Lens' check (char_length(title) between 1 and 60),
-  is_open boolean not null default true
+  is_open boolean not null default true,
+  winners_shown boolean not null default false
 );
 
 -- Kept apart from game so that guests can never read the code.
@@ -38,6 +39,12 @@ create table public.submissions (
   created_at timestamptz not null default now(),
   caption text not null default '' check (char_length(caption) <= 80),
   primary key (player_id, prompt_id)
+);
+
+create table public.winners (
+  prompt_id bigint primary key, -- one winner per prompt
+  player_id uuid not null,
+  foreign key (player_id, prompt_id) references public.submissions on delete cascade
 );
 
 insert into public.game default values;
@@ -96,7 +103,7 @@ exception when unique_violation then
 end;
 $$;
 
--- A photo only counts once the photo has really been stored.
+-- A photo only counts once it has really been stored.
 create function public.submit_photo(prompt_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 declare base text := auth.uid() || '/' || submit_photo.prompt_id;
@@ -112,6 +119,8 @@ begin
   insert into public.submissions (player_id, prompt_id)
   values (auth.uid(), submit_photo.prompt_id)
   on conflict on constraint submissions_pkey do update set created_at = now();
+  -- The host picked the old photo, not this one.
+  delete from public.winners w where w.player_id = auth.uid() and w.prompt_id = submit_photo.prompt_id;
 end;
 $$;
 
@@ -138,13 +147,15 @@ alter table public.hosts enable row level security; -- no policies: only the SQL
 alter table public.players enable row level security;
 alter table public.prompts enable row level security;
 alter table public.submissions enable row level security;
+alter table public.winners enable row level security;
 
 revoke all on public.game, public.event_secret, public.hosts, public.players,
-  public.prompts, public.submissions from anon, authenticated;
+  public.prompts, public.submissions, public.winners from anon, authenticated;
 grant select, update on public.game to authenticated;
 grant select on public.event_secret, public.players to authenticated;
 grant select, insert, update, delete on public.prompts to authenticated;
 grant select, delete, update (caption) on public.submissions to authenticated;
+grant select, insert, update, delete on public.winners to authenticated;
 
 create policy "read game" on public.game for select to authenticated using (true);
 create policy "host edits game" on public.game for update to authenticated using ((select public.is_host()));
@@ -161,6 +172,11 @@ create policy "host edits captions" on public.submissions for update to authenti
   using ((select public.is_host())) with check ((select public.is_host()));
 create policy "host removes submissions" on public.submissions for delete to authenticated
   using ((select public.is_host()));
+-- Guests can't read the winners until the game is closed and the host shows them.
+create policy "read shown winners" on public.winners for select to authenticated
+  using ((select public.is_player()) and (select winners_shown and not is_open from public.game));
+create policy "host picks winners" on public.winners for all to authenticated
+  using ((select public.is_host())) with check ((select public.is_host()));
 
 -- ---------- Photo storage ----------
 

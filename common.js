@@ -49,11 +49,12 @@ export function splitPrompt(title) {
 }
 
 export async function loadGame(db) {
-  const [game, players, prompts, submissions] = await Promise.all([
-    must(db.from('game').select('title,is_open').single()),
+  const [game, players, prompts, submissions, picks] = await Promise.all([
+    must(db.from('game').select('title,is_open,winners_shown').single()),
     must(db.from('players').select('id,name')),
     must(db.from('prompts').select('id,title').order('id')),
     must(db.from('submissions').select('player_id,prompt_id,created_at,caption').order('created_at', { ascending: false })),
+    must(db.from('winners').select('player_id,prompt_id')), // guests get none until the host shows them
   ]);
   document.title = game.title;
   const names = new Map(players.map(p => [p.id, p.name]));
@@ -63,7 +64,10 @@ export async function loadGame(db) {
     s.name = names.get(s.player_id) ?? 'Guest';
     s.title = titles.get(s.prompt_id) ?? '';
   }
-  return { game, players, prompts, submissions };
+  const winners = prompts.map(p => submissions.find(s => s.prompt_id === p.id
+    && picks.some(w => w.prompt_id === p.id && w.player_id === s.player_id))).filter(Boolean);
+  const revealed = game.winners_shown && !game.is_open && winners.length > 0;
+  return { game, players, prompts, submissions, winners, revealed };
 }
 
 // The time in the link makes browsers fetch a retaken photo instead of the old one.

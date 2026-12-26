@@ -1,10 +1,12 @@
-import { $, el, connect, say, must, busy, loadGame, photoUrl, quote, every } from './common.js';
+import { $, el, connect, say, must, busy, loadGame, splitPrompt, quote, every } from './common.js';
+import { drawTabs, drawPhotos, view, inView } from './gallery.js';
 import { zip } from './zip.js';
 
 const db = connect('ispy-host');
 let state, shown;
+let shownPrompt; // id of the prompt open in the photos
 
-async function refresh() {
+async function refresh(now) {
   const { session } = await must(db.auth.getSession());
   $('login').hidden = Boolean(session);
   if (!session) { $('panel').hidden = true; return; }
@@ -15,17 +17,19 @@ async function refresh() {
     throw new Error('This account is not a host. See step 3 in the README.');
   }
   state = await loadGame(db);
+  if (!state.revealed) for (const s of state.submissions) s.name = ''; // picking is blind, so names wait for the reveal
   $('panel').hidden = false;
   const link = `${new URL('./', location.href)}#${secret.code}`;
   $('link').href = $('link').textContent = link;
   render();
+  await renderPhotos(now);
 }
 
 function render() {
   const snapshot = JSON.stringify(state);
   if (snapshot === shown) return; // don't wipe a prompt while it is being edited
   shown = snapshot;
-  const { game, players, prompts, submissions } = state;
+  const { game, players, prompts, submissions, winners, revealed } = state;
   $('status').textContent = `${game.is_open ? 'Open' : 'Closed'}. ${players.length} players, ${submissions.length} photos.`;
   $('toggle').textContent = game.is_open ? 'Close the game' : 'Open the game';
   if (document.activeElement !== $('title')) $('title').value = game.title;
@@ -47,27 +51,62 @@ function render() {
     }));
   }
 
-  $('photos').replaceChildren(...(submissions.length ? submissions.map(s => el('figure', {},
-    el('a', { href: photoUrl(db, s), target: '_blank' },
-      el('img', { loading: 'lazy', src: photoUrl(db, s, '_t'), alt: s.title })),
-    el('figcaption', { textContent: `${s.title}, by ${s.name}${s.caption ? `: ${quote(s.caption)}` : ''}` }),
-    ...(s.caption ? [el('button', { className: 'ink quiet', textContent: 'Remove caption', onclick: event => act(event.target, async () => {
-      if (!confirm(`Remove the caption ${quote(s.caption)}?`)) return;
-      await must(db.from('submissions').update({ caption: '' }).match({ player_id: s.player_id, prompt_id: s.prompt_id }));
-    }) })] : []),
-    el('button', { className: 'ink quiet', textContent: 'Remove photo', onclick: event => act(event.target, async () => {
-      if (!confirm(`Remove this photo by ${s.name}? This can't be undone.`)) return;
-      // Files first: if that fails, the photo is still listed here to try again.
-      await must(db.storage.from('gallery').remove([s.path, `${s.path}_t`]));
-      await must(db.storage.from('originals').remove([s.path]));
-      await must(db.from('submissions').delete().match({ player_id: s.player_id, prompt_id: s.prompt_id }));
-    }) }))) : ['No photos yet.']));
+  $('winner-list').replaceChildren(...prompts.map(p =>
+    el('li', {}, `${splitPrompt(p.title).name}: `, el('strong', { textContent: winnerOf(p.id) ? winnerOf(p.id).name || 'picked' : 'not picked yet' }))));
+  $('reveal').textContent = revealed ? 'Hide the winners' : 'Show the winners to everyone';
+  $('reveal').disabled = game.is_open || !winners.length;
+  $('reveal-hint').hidden = !game.is_open;
 }
+
+const photosOf = id => state.submissions.filter(s => s.prompt_id === id);
+const winnerOf = id => state.winners.find(s => s.prompt_id === id);
+
+async function renderPhotos(now) {
+  const { prompts, submissions, winners } = state;
+  if (!prompts.some(p => p.id === shownPrompt)) shownPrompt = prompts[0]?.id;
+  drawTabs(prompts, shownPrompt, id => { shownPrompt = id; renderPhotos(); });
+  await drawPhotos(db, shownPrompt, photosOf(shownPrompt), el('p', { textContent: 'No photos yet.' }), now);
+  for (const s of submissions) $(`photo-${s.path}`)?.parentElement.classList.toggle('won', winners.includes(s));
+}
+
+// What the host can do with the open photo.
+$('viewer').addEventListener('place', () => {
+  const s = inView();
+  if (!s) return;
+  const winner = winnerOf(s.prompt_id);
+  const won = winner?.path === s.path;
+  if (won) $('viewer-title').textContent = `${s.title} winner`;
+  $('pick').textContent = won ? 'Undo pick' : winner ? 'Pick this one instead' : 'Pick as winner';
+  $('pick').classList.toggle('quiet', won);
+  $('remove-caption').hidden = !s.caption;
+});
+const onPhoto = (id, action) => $(id).onclick = async () => {
+  const s = inView();
+  $('viewer-error').textContent = '';
+  await act($(id), () => action(s));
+  if ($('message').className === 'error') $('viewer-error').textContent = $('message').textContent; // the page's own message is behind the photo
+  const photos = photosOf(s.prompt_id);
+  if (photos.some(p => p.path === s.path)) view(db, photos, s);
+  else $('viewer').close();
+};
+onPhoto('pick', s => must(winnerOf(s.prompt_id)?.path === s.path ? db.from('winners').delete().eq('prompt_id', s.prompt_id)
+  : db.from('winners').upsert({ prompt_id: s.prompt_id, player_id: s.player_id })));
+onPhoto('remove-caption', async s => {
+  if (!confirm(`Remove the caption ${quote(s.caption)}?`)) return;
+  await must(db.from('submissions').update({ caption: '' }).match({ player_id: s.player_id, prompt_id: s.prompt_id }));
+});
+onPhoto('remove-photo', async s => {
+  if (!confirm("Remove this photo? This can't be undone.")) return;
+  // Files first: if that fails, the photo is still listed here to try again.
+  await must(db.storage.from('gallery').remove([s.path, `${s.path}_t`]));
+  await must(db.storage.from('originals').remove([s.path]));
+  await must(db.from('submissions').delete().match({ player_id: s.player_id, prompt_id: s.prompt_id }));
+});
 
 const act = (button, action) => busy(button, async () => {
   await action();
   button.blur(); // so the prompt list redraws
-  await refresh();
+  await refresh(true);
 });
 
 function onSubmit(form, action) {
@@ -81,12 +120,16 @@ onSubmit('add', async () => {
   $('add').reset();
 });
 $('toggle').onclick = event => act(event.target, () =>
-  must(db.from('game').update({ is_open: !state.game.is_open }).eq('id', true)));
+  must(db.from('game').update({ is_open: !state.game.is_open, winners_shown: false }).eq('id', true)));
+$('reveal').onclick = event => act(event.target, async () => {
+  const missing = state.prompts.length - state.winners.length;
+  if (!state.revealed && !confirm(missing ? `${missing} of ${state.prompts.length} prompts have no winner yet. Show the others to everyone?` : 'Show the winners to everyone now?')) return;
+  await must(db.from('game').update({ winners_shown: !state.revealed }).eq('id', true));
+});
 $('logout').onclick = event => act(event.target, () => must(db.auth.signOut()));
 
 $('download').onclick = event => busy(event.target, async () => {
-  await refresh();
-  const { submissions } = state;
+  const { submissions } = await loadGame(db); // with names, for the file names
   if (!submissions.length) throw new Error('There are no photos to download yet.');
   const clean = text => text.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60);
   const files = [], failed = [];
@@ -112,4 +155,4 @@ $('download').onclick = event => busy(event.target, async () => {
 });
 
 refresh().catch(error => say(error.message, true));
-every(20_000, refresh);
+every(20_000, () => refresh());

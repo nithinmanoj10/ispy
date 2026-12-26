@@ -21,15 +21,16 @@ async function refresh() {
   const first = !state;
   state = await loadGame(db);
   $('title').textContent = state.game.title;
+  $('join').hidden = state.revealed;
   const photos = state.submissions.length;
-  $('count').textContent = `${state.players.length} joined, ${photos} ${photos === 1 ? 'photo' : 'photos'} so far`;
+  $('count').textContent = state.revealed ? 'The winners' : `${state.players.length} joined, ${photos} ${photos === 1 ? 'photo' : 'photos'} so far`;
   if (first) next();
 }
 
-// Newest first, then round again.
+// Newest first, then round again. Only the winners once they are shown.
 function next() {
   if (!state) return;
-  const list = state.submissions;
+  const list = state.revealed ? state.winners : state.submissions;
   $('photo').hidden = !list.length;
   if (!list.length) { $('caption').textContent = 'The first photo will appear here'; return; }
   const s = list[(list.findIndex(x => x.path === current) + 1) % list.length];
@@ -37,7 +38,7 @@ function next() {
   $('photo').onload = () => $('photo').animate([{ opacity: 0 }, { opacity: 1 }], 600);
   $('photo').src = photoUrl(db, s);
   $('photo').alt = s.title;
-  $('caption').replaceChildren(...(s.caption ? [el('q', { textContent: s.caption })] : []), `${s.title}, by ${s.name}`);
+  $('caption').replaceChildren(...(s.caption ? [el('q', { textContent: s.caption })] : []), state.revealed ? `${s.title} winner: ${s.name}` : s.title); // no name before the reveal, the couple can see this screen
 }
 
 refresh().catch(error => say(error.message, true));

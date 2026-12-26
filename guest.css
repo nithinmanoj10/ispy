@@ -112,6 +112,12 @@ nav { position: sticky; bottom: 0; z-index: 1; display: flex; gap: .25rem; justi
 nav button { flex: 1; max-width: 9.5rem; min-height: 3.6rem; padding: .3rem 0; border: 0; border-radius: 14px; background: none; font-size: .95rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 nav button[aria-pressed=true] { background: #cfe3b6; }
 
+#winners { overflow-x: clip; text-align: center; }
+#winners > h2 { margin-top: .75rem; }
+#winner-list li { margin-top: 1.75rem; overflow-wrap: anywhere; }
+#winner-list .stage { height: 16.5rem; margin: 0 -1.25rem .8rem; }
+#winner-list h3 { font-size: 1.05rem; }
+#winner-list .by { font-size: 1.6rem; line-height: 1.2; }
 #people { margin: .5rem -.5rem 0; }
 #people li { display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding: .7rem .5rem; border-bottom: 2px solid var(--line); }
 #people li:last-child { border-bottom-color: transparent; }
@@ -123,18 +129,7 @@ button.box { border: 2px solid var(--ink); }
 @media (max-width: 22rem) { #people .by { font-size: 1rem; } .box { width: 2.5rem; height: 2.5rem; } }
 .box img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Gallery: one prompt at a time, a two-column collage of whole photos. */
-#gallery-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: .25rem; margin: 0 -.5rem .75rem; padding: .4rem 0; background: var(--page); }
-#gallery-tabs button { flex: 1 1 auto; min-height: 2.9rem; padding: .3rem .4rem; border: 0; border-radius: 14px; background: none; font-size: 1rem; line-height: 1.15; }
-#gallery-tabs button[aria-pressed=true] { background: #cfe3b6; }
-#photos { display: flex; gap: .75rem; align-items: flex-start; }
-#photos ul { flex: 1; min-width: 0; }
-#photos li { margin-bottom: 1.5rem; overflow-wrap: anywhere; }
-#photos li button { display: block; width: 100%; margin-bottom: .5rem; padding: 0; border: 0; border-radius: 14px; background: none; }
-#photos li img { width: 100%; border-radius: 14px; background: var(--line) center / cover; }
-#photos :is(.by, q) { padding: 0 .25rem; }
-#photos q { font-size: 1rem; text-wrap: pretty; }
-.by { display: block; font-family: var(--hand); font-weight: 600; line-height: 1.3; }
+/* Gallery, before the first photo */
 .waiting { flex: 1; padding-top: 1rem; text-align: center; }
 .waiting .piece { --h: 13rem; margin: 0 auto 1rem; }
 .waiting .album { width: calc(var(--h) * 1.3); }
@@ -142,35 +137,9 @@ button.box { border: 2px solid var(--ink); }
 .waiting .film i { display: none; }
 .waiting .hung { width: fit-content; }
 .waiting .ink { margin-top: 1rem; }
-q { display: block; font-size: 1.2rem; line-height: 1.35; quotes: "“" "”"; text-wrap: balance; }
-
 .my-caption { margin-top: .3rem; min-height: 4.6rem; overflow-wrap: anywhere; }
-.link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--roof); font-size: 1.05rem; text-decoration: underline; text-underline-offset: .2em; }
-
-dialog { width: min(30rem, 100vw - 2rem); padding: 1.5rem; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper); color: inherit; }
-dialog::backdrop { background: rgb(58 34 24 / .55); }
-dialog p { margin-top: .75rem; }
-dialog .ink { margin-top: 1rem; }
 #caption-form p { margin-top: 0; }
 #caption-error:not(:empty) { margin-top: .5rem; }
-#viewer { width: min(50rem, 100vw - 1.5rem); max-width: none; padding: .9rem; }
-#viewer header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; max-width: none; padding: 0 .25rem .6rem; }
-#viewer header h2 { font-size: 1.4rem; }
-#viewer header p { margin: 0; flex: none; }
-#viewer-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-#viewer figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; }
-#viewer img { width: 100%; height: 56vh; height: 56svh; object-fit: contain; }
-#viewer figcaption { min-height: 4.4rem; padding: .6rem .25rem 0; text-align: center; overflow-wrap: anywhere; }
-#viewer form { display: flex; gap: .9rem; }
-#viewer form .ink { margin-top: .6rem; }
-#previous, #following { flex: 0 0 3.5rem; padding: 0; }
-@media (max-width: 40rem) { /* on a phone the open photo gets the whole screen */
-  #viewer { width: 100vw; height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
-  #viewer[open] { display: flex; flex-direction: column; }
-  #viewer-photos { flex: 1; min-height: 0; margin: 0 -.9rem; }
-  #viewer img { flex: 1; min-height: 0; height: auto; }
-  #viewer figcaption { padding-inline: 1.25rem; }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   /* A light breeze. Different speeds, so nothing moves in step. */
