@@ -27,6 +27,7 @@ GitHub Pages serves these files. Supabase stores the players and photos.
 
 If your database was made before photo captions existed, also run `supabase/captions.sql` once in the SQL Editor.
 If it was made before winners existed, run `supabase/winners.sql` too.
+If it stops at 60 guests, run `supabase/guests.sql`. Now it stops at 90.
 
 ## Try it on this computer
 

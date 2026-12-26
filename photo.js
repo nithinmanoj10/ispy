@@ -29,7 +29,7 @@ export async function prepare(file) {
       pixels: img.naturalWidth * img.naturalHeight,
       original: keepAsIs ? file : await toJpeg(img, Infinity, MAX_ORIGINAL),
       gallery: await toJpeg(img, 1600, 250 * 1024),
-      thumb: await toJpeg(img, 400, 40 * 1024),
+      thumb: await toJpeg(img, 640, 60 * 1024), // also what the gallery shows,
     };
   } finally {
     URL.revokeObjectURL(img.src);

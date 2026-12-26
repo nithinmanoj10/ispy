@@ -14,7 +14,10 @@ export function connect(storageKey) {
     say('This app is not connected yet. Add your Supabase details to config.js.', true);
     throw new Error('config.js is empty');
   }
-  return supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey } });
+  // On bad Wi-Fi a request can hang for ever, so give up and let the next one try. Photo downloads may take their time.
+  const patient = (url, options = {}) => fetch(url, String(url).includes('/storage/v1/') ? options
+    : { ...options, signal: options.signal ?? AbortSignal.timeout?.(15_000) });
+  return supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey }, global: { fetch: patient } });
 }
 
 export function say(message, isError = false) {
@@ -22,9 +25,25 @@ export function say(message, isError = false) {
   $('message').className = isError ? 'error' : '';
 }
 
+// The connection failed, so trying again may help. Anything else is a real refusal.
+export const dropped = () => Object.assign(new Error('The connection dropped. Please try again.'), { dropped: true });
+const isDropped = ({ message }) => /^(TypeError|TimeoutError|AbortError|FetchError)|failed to fetch|load failed|networkerror|timed out/i.test(message);
+
+// Waits longer each time, about a minute and a half in all.
+export async function keepTrying(action, onRetry, waits = [2, 5, 10, 20, 45]) {
+  for (const seconds of waits) {
+    try { return await action(); } catch (error) {
+      if (!error.dropped) throw error;
+      onRetry();
+      await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+    }
+  }
+  return action();
+}
+
 export async function must(query) {
   const { data, error } = await query;
-  if (error) throw error;
+  if (error) throw isDropped(error) ? dropped() : error;
   return data;
 }
 
@@ -77,7 +96,13 @@ export const photoUrl = (db, s, suffix = '') =>
 export const quote = text => `“${text}”`;
 
 export function every(ms, action) {
-  const tick = () => { if (!document.hidden) action().catch(console.error); };
+  let running = false; // on a slow connection, wait for the last one instead of piling up
+  const tick = async () => {
+    if (document.hidden || running) return;
+    running = true;
+    await action().catch(console.error);
+    running = false;
+  };
   setInterval(tick, ms);
   document.addEventListener('visibilitychange', tick);
 }

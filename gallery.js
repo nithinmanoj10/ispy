@@ -36,9 +36,8 @@ export async function drawPhotos(db, prompt, photos, empty, now) {
 }
 
 function tile(db, s, ratio, onclick) {
-  const img = el('img', { loading: 'lazy', src: photoUrl(db, s), alt: describe(s) });
+  const img = el('img', { loading: 'lazy', src: photoUrl(db, s, '_t'), alt: describe(s) }); // the sharp one loads when it is opened
   img.style.aspectRatio = `auto ${ratio}`;
-  img.style.backgroundImage = `url("${photoUrl(db, s, '_t')}")`; // the small copy shows until the sharp one is here
   return el('button', { id: `photo-${s.path}`, onclick }, img);
 }
 
@@ -66,14 +65,23 @@ const place = () => Math.round(strip.scrollLeft / strip.clientWidth);
 export const inView = () => viewing[place()];
 export function view(db, photos, s) {
   viewing = photos;
-  strip.replaceChildren(...photos.map(p => el('figure', {},
-    el('img', { loading: 'lazy', src: photoUrl(db, p), alt: describe(p) }), el('figcaption', {}, ...words(p)))));
+  strip.replaceChildren(...photos.map(p => {
+    const img = el('img', { alt: describe(p) });
+    img.style.backgroundImage = `url("${photoUrl(db, p, '_t')}")`; // the small copy shows until the sharp one is here
+    img.dataset.src = photoUrl(db, p);
+    return el('figure', {}, img, el('figcaption', {}, ...words(p)));
+  }));
   if (!$('viewer').open) $('viewer').showModal();
   strip.scrollLeft = photos.findIndex(p => p.path === s.path) * strip.clientWidth;
   showPlace();
 }
 function showPlace() {
   const count = viewing.length;
+  // Only the open photo and its neighbours, to save data.
+  for (const figure of [...strip.children].slice(Math.max(0, place() - 1), place() + 2)) {
+    const img = figure.firstChild;
+    if (!img.src) img.src = img.dataset.src;
+  }
   $('viewer-title').textContent = inView()?.title ?? '';
   $('viewer-count').textContent = count > 1 ? `${place() + 1} of ${count}` : '';
   $('previous').hidden = $('following').hidden = count < 2;

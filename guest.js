@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, el, connect, say, must, busy, loadGame, splitPrompt, photoUrl, quote, every } from './common.js';
+import { $, el, connect, say, must, busy, loadGame, splitPrompt, photoUrl, quote, dropped, keepTrying, every } from './common.js';
 import { drawTabs, drawPhotos, view } from './gallery.js';
 import { look, drawn, record, string } from './frames.js';
 import { prepare } from './photo.js';
@@ -221,7 +221,7 @@ $('choose').onclick = choose;
 $('photo-file').onchange = () => { if ($('photo-file').files[0]) send(chosenPrompt, $('photo-file').files[0]); };
 
 // XMLHttpRequest because fetch can't report upload progress.
-async function put(bucket, path, blob, onProgress) {
+async function put(bucket, path, blob, onProgress = () => {}) {
   const { session } = await must(db.auth.getSession());
   await new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
@@ -231,10 +231,15 @@ async function put(bucket, path, blob, onProgress) {
     request.setRequestHeader('Content-Type', blob.type);
     request.setRequestHeader('Cache-Control', 'max-age=604800');
     request.setRequestHeader('x-upsert', 'true'); // a retake replaces the old photo
-    request.timeout = 5 * 60 * 1000;
-    if (onProgress) request.upload.onprogress = e => onProgress(e.loaded / e.total);
-    request.onload = () => request.status < 300 ? resolve() : reject(new Error('The upload was refused. Is the game still open?'));
-    request.onerror = request.ontimeout = () => reject(new Error('The connection dropped.'));
+    // A slow upload may take minutes, one that has stopped moving is given up.
+    let stuck;
+    const moving = () => { clearTimeout(stuck); stuck = setTimeout(() => request.abort(), 45_000); };
+    request.upload.onprogress = e => { moving(); onProgress(e.loaded / e.total); };
+    request.onloadend = () => clearTimeout(stuck);
+    request.onload = () => request.status < 300 ? resolve()
+      : reject(request.status >= 500 || request.status === 429 ? dropped() : new Error('The upload was refused. Is the game still open?'));
+    request.onerror = request.onabort = () => reject(dropped());
+    moving();
     request.send(blob);
   });
 }
@@ -250,10 +255,11 @@ async function send(promptId, file) {
       return;
     }
     const path = `${me}/${promptId}`;
-    await put('originals', path, original, done => show(`Uploading ${Math.round(done * 100)}%`));
+    const persist = action => keepTrying(action, () => show('Weak connection. Trying again...'));
+    await persist(() => put('originals', path, original, done => show(`Uploading ${Math.round(done * 100)}%`)));
     show('Finishing...');
-    await Promise.all([put('gallery', path, gallery), put('gallery', `${path}_t`, thumb)]);
-    await must(db.rpc('submit_photo', { prompt_id: promptId }));
+    await Promise.all([persist(() => put('gallery', path, gallery)), persist(() => put('gallery', `${path}_t`, thumb))]);
+    await persist(() => must(db.rpc('submit_photo', { prompt_id: promptId })));
     uploads.delete(promptId);
     justFound = promptId;
     render();

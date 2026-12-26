@@ -35,7 +35,7 @@ A private game for one party that runs in the phone's browser, with nothing to i
 
 - Plain HTML, CSS and JavaScript with no build step, served by GitHub Pages. Supabase stores players and photos. Both must stay within their free plans.
 - Three pages: `index.html` (guests), `host.html` (host), `screen.html` (big screen).
-- Three prompts (Movie Still, Album Cover, Accidental Art), written as `Name: description`, one photo per prompt; a new photo replaces the old one. No points: the couple pick one winning photo per prompt on the host page, without seeing names (on the big screen too), and hidden from guests (by the database too) until the game is closed and they show them. The host can remove photos. At most 60 players.
+- Three prompts (Movie Still, Album Cover, Accidental Art), written as `Name: description`, one photo per prompt; a new photo replaces the old one. No points: the couple pick one winning photo per prompt on the host page, without seeing names (on the big screen too), and hidden from guests (by the database too) until the game is closed and they show them. The host can remove photos. At most 90 players.
 - Each photo can have an optional caption of up to 80 characters. The guest can edit it while the game is open, and the host can remove it.
 - The couple choose the best photo for each prompt, and those guests are rewarded. Winners must only show after the event. Not built yet.
 - Photos up to 3 MB are stored untouched, and larger ones are compressed. Guests see smaller copies without location data.

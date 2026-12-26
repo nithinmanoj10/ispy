@@ -92,8 +92,8 @@ begin
   end if;
   -- One join at a time, so the limit below holds when everyone joins at once.
   perform pg_advisory_xact_lock(1);
-  -- shortcut: 60 players x 5 prompts fills most of the free 1 GB, raise it only with fewer prompts or a paid plan
-  if not public.is_player() and (select count(*) from public.players) >= 60 then
+  -- shortcut: 90 players x 3 prompts fill most of the free 1 GB, raise it only with a paid plan
+  if not public.is_player() and (select count(*) from public.players) >= 90 then
     raise exception 'The game is full';
   end if;
   insert into public.players (id, name) values (auth.uid(), trim(join_game.name))

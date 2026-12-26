@@ -6,7 +6,7 @@
 #photos ul { flex: 1; min-width: 0; }
 #photos li { margin-bottom: 1.5rem; overflow-wrap: anywhere; }
 #photos li button { display: block; width: 100%; margin-bottom: .5rem; padding: 0; border: 0; border-radius: 14px; background: none; }
-#photos li img { width: 100%; border-radius: 14px; background: var(--line) center / cover; }
+#photos li img { width: 100%; border-radius: 14px; background: var(--line); }
 #photos :is(.by, q) { padding: 0 .25rem; }
 #photos q { font-size: 1rem; text-wrap: pretty; }
 .by { display: block; font-family: var(--hand); font-weight: 600; line-height: 1.3; }
@@ -23,7 +23,7 @@ dialog .ink { margin-top: 1rem; }
 #viewer header p { margin: 0; flex: none; }
 #viewer-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 #viewer figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; }
-#viewer img { width: 100%; height: 56vh; height: 56svh; object-fit: contain; }
+#viewer img { width: 100%; height: 56vh; height: 56svh; object-fit: contain; background: center / contain no-repeat; }
 #viewer figcaption { min-height: 4.4rem; padding: .6rem .25rem 0; text-align: center; overflow-wrap: anywhere; }
 #viewer form { display: flex; gap: .9rem; }
 #viewer form .ink { margin-top: .6rem; }
