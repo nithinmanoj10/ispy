@@ -5,7 +5,7 @@ figure { margin: 2rem 0 1.5rem 2.25rem; padding: 1.25rem; min-height: 0; display
 figure img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 figcaption { padding-top: .9rem; font: 600 2.1rem/1.15 var(--hand); overflow-wrap: anywhere; text-wrap: balance; }
 
-/* Before the first photo, the brochure scene stands on the water. */
+/* Before the first photo, the brochure scene stands above the waves. */
 body:has(#photo[hidden]) figure { margin: 0; padding: 7rem 2rem 0; background: url("assets/art/shore.webp") 50% 100% / 100% auto no-repeat; }
 body:has(#photo[hidden]) figure::before, body:has(#photo[hidden]) figure::after { content: none; }
 body:has(#photo[hidden]) figcaption { font-size: 3.5rem; }
@@ -22,7 +22,7 @@ h1 { font-size: 2.4rem; }
 
 #qr:empty + p { display: none; }
 
-#water { grid-column: 1 / -1; background: var(--water); }
-#water img { height: 5rem; margin: -1rem 0 0 52%; }
+#water { grid-column: 1 / -1; }
+#water img { height: 4.8rem; margin: 0 auto; }
 #message, #message:not(:empty) { position: fixed; top: 1rem; left: 1rem; }
 #message:not(:empty) { padding: .8rem 1.2rem; font-size: 1.4rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; }

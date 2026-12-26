@@ -4,7 +4,7 @@ button.ink { width: auto; }
 #login { max-width: 26rem; }
 #login button { width: 100%; }
 
-section { padding: 1.5rem 0 2.25rem; border-bottom: 2px solid #a9cbd2; }
+section { padding: 1.5rem 0 2.25rem; border-bottom: 2px solid var(--line); }
 section > * + * { margin-top: 1rem; }
 #status { font-size: 1.15rem; }
 #logout { margin-top: 2rem; }
@@ -14,7 +14,7 @@ section > * + * { margin-top: 1rem; }
 .row > input { flex: 1 1 100%; margin: 0; }
 .row > .points, .row label.points { flex: 0 0 6rem; }
 .row input, .row button.quiet { height: 3rem; }
-#prompt-list li { padding: 1rem 0; border-bottom: 2px solid #a9cbd2; }
+#prompt-list li { padding: 1rem 0; border-bottom: 2px solid var(--line); }
 #prompt-list li:last-child { border: 0; }
 @media (min-width: 44rem) { #prompt-list .row > input:not(.points) { flex: 1 1 15rem; } }
 

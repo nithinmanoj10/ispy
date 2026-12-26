@@ -4,13 +4,13 @@
 @font-face { font-family: Andika; font-display: swap; src: url("assets/fonts/andika-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB; }
 
 :root {
-  --ink: #3a2218; --paper: #fffdf6; --sky: #d3e7ea; --water: #b9d8de; --wave: #8fb9c4;
+  --ink: #3a2218; --paper: #fffdf6; --page: #f2f1ee; --line: #d6cfc2; --water: #b9d8de; --wave: #8fb9c4;
   --roof: #1f5a40; --leaf: #dcebc7; --marigold: #fbe5ae; --coral: #f9d3c2; --error: #8f1d12;
   --hand: Grandstander, "Trebuchet MS", sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--sky); color: var(--ink); font: 1.0625rem/1.45 Andika, Verdana, sans-serif; accent-color: var(--roof); caret-color: var(--roof); }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.45 Andika, Verdana, sans-serif; accent-color: var(--roof); caret-color: var(--roof); }
 ::selection { background: var(--marigold); }
 h1, h2, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -38,7 +38,7 @@ button.ink:active { translate: 1px 2px; }
 button:disabled { opacity: .6; cursor: default; }
 
 /* Stays in view, so an error is never missed further down the page. */
-#message:not(:empty) { padding-block: .4rem .75rem; position: sticky; top: 0; z-index: 2; background: var(--sky); }
+#message:not(:empty) { padding-block: .4rem .75rem; position: sticky; top: 0; z-index: 2; background: var(--page); }
 
 /* Forms */
 label { display: block; margin: 1rem 0; font-size: 1.1rem; }
@@ -48,7 +48,7 @@ input.ink { background: var(--paper); border: 2px solid var(--ink); }
 
 /* Leaderboard and photos */
 #ranking { counter-reset: place; }
-#ranking li { counter-increment: place; display: flex; align-items: baseline; gap: .9rem; padding: .8rem .75rem; border-bottom: 2px solid #a9cbd2; font-size: 1.1rem; }
+#ranking li { counter-increment: place; display: flex; align-items: baseline; gap: .9rem; padding: .8rem .75rem; border-bottom: 2px solid var(--line); font-size: 1.1rem; }
 #ranking li::before { content: counter(place); font-family: var(--hand); font-weight: 700; min-width: 1.6rem; }
 #ranking span { flex: 1; overflow-wrap: anywhere; }
 #ranking strong { font-size: 1.3rem; }

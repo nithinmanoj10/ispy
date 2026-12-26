@@ -3,7 +3,8 @@ name: I Spy
 colors:
   ink: "#3a2218"
   paper: "#fffdf6"
-  sky: "#d3e7ea"
+  page: "#f2f1ee"
+  line: "#d6cfc2"
   water: "#b9d8de"
   wave: "#8fb9c4"
   roof: "#1f5a40"
@@ -30,8 +31,8 @@ The couple's brochure drawings brought to a phone: brown ink outlines and flat p
 
 ## Colors
 
-- Sky is the page. Water sits behind the join form.
-- Leaf, marigold and coral fill prompt cards, in prompt order.
+- Page, a light beige the couple chose, is the background everywhere. Never use blue as a page background: it is only for drawn waves and small details.
+- Marigold, coral and water colour the prompt frames. A picture frame's wood is a deeper marigold (`#edc56d`).
 - Roof green is only for main buttons and "found" ticks. Text is always ink, or white on roof green.
 - Marigold also marks the guest's own leaderboard row.
 
@@ -43,8 +44,9 @@ Grandstander for headings, buttons and labels. Andika, made for easy reading, fo
 
 - **`.ink`:** the outline and offset colour. Set the colour with `--fill`. Inputs use a plain border instead.
 - **Buttons:** green for the main action, `.quiet` (paper) for the alternative. At least 3rem tall.
-- **Prompt card:** drawing or photo, prompt, points, action.
-- **Prompt pictures:** a thick outline marks the open one, a tick marks found, a red mark means not sent.
+- **Framed picture (`.stage` > `.piece`):** the object a prompt is about, holding a drawing until the guest's photo takes its place. `.film` is a film strip running off both screen edges, `.album` a record sleeve, `.hung` a picture frame with a name plaque. Sized from its stage, so the big one and the strip below share the same code. `looks` in `guest.js` picks the frame by prompt name; any other prompt gets the picture frame.
+- **Prompt text:** name as the heading, points or "Found" beside it, description below.
+- **Prompt pictures:** a green background marks the open one (as in the tabs), a tick marks found, a red mark means not sent.
 
 ## Pages
 
@@ -54,11 +56,11 @@ Grandstander for headings, buttons and labels. Andika, made for easy reading, fo
 
 ## Artwork
 
-`assets/art` holds cut-outs of the couple's brochure images (made with Gemini). Drawings repeat after five prompts and are decorative.
+`assets/art` holds cut-outs of the couple's brochure images (made with Gemini). Other prompts take the five drawings in turn. All drawings are decorative.
 
 ## Motion
 
-A newly sent photo settles into the card (off when the phone asks for reduced motion). Big screen photos fade in.
+A newly sent photo arrives the way its object would: the film winds on, the record slides out, the picture frame settles on its nail (off when the phone asks for reduced motion). Big screen photos fade in.
 
 ## Do and don't
 

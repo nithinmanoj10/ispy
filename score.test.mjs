@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rank } from './score.js';
+import { splitPrompt } from './common.js';
 
 test('ranks by points, then by who finished first', () => {
   const players = [{ id: 'a', name: 'Ann' }, { id: 'b', name: 'Bob' }, { id: 'c', name: 'Cy' }, { id: 'd', name: 'Di' }];
@@ -12,4 +13,9 @@ test('ranks by points, then by who finished first', () => {
     at('unknown', 1, '2026-01-01T10:00'),
   ]);
   assert.deepEqual(out.map(r => [r.id, r.score, r.photos]), [['c', 25, 1], ['b', 10, 1], ['a', 10, 1], ['d', 0, 0]]);
+});
+
+test('splits a prompt into a name and a description at the first colon', () => {
+  assert.deepEqual(splitPrompt('Album Cover : The shot: tonight'), { name: 'Album Cover', detail: 'The shot: tonight' });
+  assert.deepEqual(splitPrompt('Dancing at 10:30'), { name: 'Dancing at 10:30', detail: '' });
 });

@@ -42,6 +42,12 @@ export async function busy(button, action) {
   }
 }
 
+// "Movie Still: A photo that..." is a short name and a description. Without a colon it is all name.
+export function splitPrompt(title) {
+  const [, name, detail] = title.match(/^(.+?)\s*:\s+(.+)$/s) ?? [, title, ''];
+  return { name, detail };
+}
+
 export async function loadGame(db) {
   const [game, players, prompts, submissions] = await Promise.all([
     must(db.from('game').select('title,is_open').single()),
@@ -51,7 +57,7 @@ export async function loadGame(db) {
   ]);
   document.title = game.title;
   const names = new Map(players.map(p => [p.id, p.name]));
-  const titles = new Map(prompts.map(p => [p.id, p.title]));
+  const titles = new Map(prompts.map(p => [p.id, splitPrompt(p.title).name]));
   for (const s of submissions) {
     s.path = `${s.player_id}/${s.prompt_id}`;
     s.name = names.get(s.player_id) ?? 'Guest';

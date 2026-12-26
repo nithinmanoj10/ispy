@@ -1,11 +1,12 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { $, el, connect, say, must, busy, loadGame, photoUrl, every } from './common.js';
+import { $, el, connect, say, must, busy, loadGame, splitPrompt, photoUrl, every } from './common.js';
 import { prepare } from './photo.js';
 import { rank } from './score.js';
 
 const db = connect('ispy-guest');
 const uploads = new Map(); // prompt id -> { text, file, failed }
-// One drawing and card colour per prompt, in order, then round again.
+// These prompts have their own frame and drawing. Any other gets the gallery frame and the next drawing.
+const looks = { 'movie still': ['film'], 'album cover': ['album', 'guitar'], 'accidental art': ['hung', 'rings'] };
 const drawings = ['leaf', 'dinner', 'guitar', 'cottage', 'rings'];
 let state, me, chosenPrompt, shown;
 let openPrompt; // id of the prompt on the big card
@@ -53,11 +54,12 @@ function render() {
     const upload = uploads.get(prompt.id);
     const status = upload?.failed ? 'not sent' : upload ? 'sending' : done ? 'found' : 'not found yet';
     const badge = upload?.failed ? 'alert' : done && !upload ? 'tick' : '';
-    const button = el('button', { id: `prompt-${prompt.id}`, className: `ink tint-${i % 5}${upload && !upload.failed ? ' sending' : ''}`,
-      ariaLabel: `${prompt.title}, ${status}`, ariaPressed: prompt.id === openPrompt, onclick: () => open(prompt.id) },
-      picture(i, done, '_t'));
-    if (badge) button.append(el('span', { className: `badge ${badge}`, innerHTML: icon(badge) }));
-    return el('li', {}, button);
+    const { name } = splitPrompt(prompt.title);
+    const stage = el('span', { className: 'stage' }, framed(i, done, '_t'));
+    if (badge) stage.append(el('span', { className: `badge ${badge}`, innerHTML: icon(badge) }));
+    return el('li', {}, el('button', { id: `prompt-${prompt.id}`, className: upload && !upload.failed ? 'sending' : '',
+      ariaLabel: `${name}, ${status}`, ariaPressed: prompt.id === openPrompt, onclick: () => open(prompt.id) },
+      stage, el('span', { className: 'name', textContent: name })));
   }));
   if (focused) $(focused)?.focus({ preventScroll: true });
 
@@ -73,10 +75,19 @@ function render() {
 
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-function picture(i, done, suffix) {
-  return done
-    ? el('img', { className: 'photo', src: photoUrl(db, done, suffix), alt: '' })
-    : el('img', { src: `assets/art/${drawings[i % 5]}.webp`, alt: '' });
+// The photo, or a drawing until there is one, inside the object the prompt is about.
+function framed(i, done, suffix, onclick) {
+  const [kind, drawing] = looks[splitPrompt(state.prompts[i].title).name.toLowerCase()] ?? ['hung', drawings[i % 5]];
+  const image = done ? el('img', { className: 'photo', src: photoUrl(db, done, suffix), alt: '' })
+    : drawing ? el('img', { src: `assets/art/${drawing}.webp`, alt: '' }) : el('span', { className: 'still' });
+  const art = onclick
+    ? el('button', { id: 'my-photo', className: 'art', ariaLabel: 'See your photo larger', onclick }, image)
+    : el('span', { className: 'art' }, image);
+  const piece = el('span', { className: `piece ${kind}` }, art);
+  if (kind === 'film') { art.before(el('i')); art.after(el('i')); }
+  if (kind === 'album') art.before(el('span', { className: 'record', innerHTML: '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#record"/></svg>' }));
+  if (kind === 'hung') art.before(el('span', { className: 'string', innerHTML: '<svg viewBox="0 0 80 26" aria-hidden="true"><path d="M8 26 40 5l32 21"/><circle cx="40" cy="4" r="3"/></svg>' }));
+  return piece;
 }
 
 function open(promptId) {
@@ -89,25 +100,28 @@ function renderPrompt(i, mine, next) {
   const card = $('prompt');
   const prompt = state.prompts[i];
   if (!prompt) {
-    card.className = 'ink tint-0';
+    card.className = 'empty';
     card.replaceChildren(el('h2', { textContent: 'The prompts are on their way' }), el('p', { textContent: 'They will appear here by themselves.' }));
     return;
   }
   const done = mine.get(prompt.id);
   const upload = uploads.get(prompt.id);
   const sending = upload && !upload.failed;
-  card.className = `ink tint-${i % 5}`;
-  const art = done
-    ? el('button', { id: 'my-photo', ariaLabel: 'See your photo larger', onclick: () => view(done) }, picture(i, done, ''))
-    : el('div', {}, picture(i));
-  art.className = `art${prompt.id === justFound ? ' fresh' : ''}`;
+  const { name, detail } = splitPrompt(prompt.title);
+  card.className = done && prompt.id === justFound ? 'fresh' : '';
   if (done) justFound = undefined;
-  card.replaceChildren(art,
-    el('h2', { className: prompt.title.length > 45 ? 'long' : '', textContent: prompt.title }),
-    el('p', { textContent: `${done ? 'Found! ' : ''}${prompt.points} points` }));
+  const piece = framed(i, done, '', done && (() => view(done)));
+  if (piece.matches('.hung')) piece.append(el('span', { className: 'plaque ink', textContent: done ? `by ${done.name}` : 'Your name here' }));
+  card.replaceChildren(el('div', { className: 'wall' }, el('div', { className: 'stage' }, piece)),
+    el('div', { className: 'heading' },
+      el('h2', { className: name.length > 45 ? 'long' : '', textContent: name }),
+      el('p', { className: done ? 'found' : '', innerHTML: done ? icon('tick') : '' }, done ? 'Found' : `${prompt.points} points`)));
+  if (detail) card.append(el('p', { textContent: detail }));
 
   if (upload) card.append(el('p', { className: upload.failed ? 'error' : 'progress', role: 'status', textContent: upload.text }));
-  const action = (id, label, onclick, quiet, camera) => card.append(
+  const actions = el('div', { className: 'actions' });
+  card.append(actions);
+  const action = (id, label, onclick, quiet, camera) => actions.append(
     el('button', { id, className: `ink${quiet ? ' quiet' : ''}`, onclick, innerHTML: camera ? icon('camera') : '' }, label));
   if (upload?.failed) action('retry', 'Try again', () => send(prompt.id, upload.file));
   else if ((done || sending) && next) action('next', 'Next prompt', () => open(next.id));
