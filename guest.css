@@ -3,8 +3,6 @@ header { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align
 .names { grid-column: 1; width: 8.5rem; margin-bottom: .1rem; }
 h1 { grid-column: 1; font-size: min(1.75rem, 7.1vw); }
 #summary { grid-column: 1; font-size: 1rem; }
-#points { grid-column: 2; grid-row: 1 / 4; text-align: right; font-size: 1rem; }
-#points strong { display: block; font-size: 2rem; line-height: 1; font-weight: 700; }
 #message:not(:empty) { width: 100%; max-width: 30rem; margin: 0 auto; padding-inline: 1.25rem; }
 
 /* Join */
@@ -114,8 +112,16 @@ nav { position: sticky; bottom: 0; z-index: 1; display: flex; gap: .25rem; justi
 nav button { flex: 1; max-width: 9.5rem; min-height: 3.6rem; padding: .3rem 0; border: 0; border-radius: 14px; background: none; font-size: .95rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 nav button[aria-pressed=true] { background: #cfe3b6; }
 
-#leaderboard h2 { margin-bottom: .75rem; }
-#ranking .me { background: var(--marigold); border-radius: 14px; border-bottom-color: transparent; }
+#people { margin: .5rem -.5rem 0; }
+#people li { display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding: .7rem .5rem; border-bottom: 2px solid var(--line); }
+#people li:last-child { border-bottom-color: transparent; }
+#people .me { background: var(--marigold); border-radius: 14px; border-bottom-color: transparent; }
+#people .by { min-width: 0; font-size: 1.1rem; overflow-wrap: anywhere; hyphens: auto; }
+.boxes { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; max-width: 10.5rem; }
+.box { width: 3rem; height: 3rem; padding: 0; border: 2px dashed rgb(58 34 24 / .5); border-radius: 10px; background: none; overflow: hidden; }
+button.box { border: 2px solid var(--ink); }
+@media (max-width: 22rem) { #people .by { font-size: 1rem; } .box { width: 2.5rem; height: 2.5rem; } }
+.box img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Gallery: one prompt at a time, a two-column collage of whole photos. */
 #gallery-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: .25rem; margin: 0 -.5rem .75rem; padding: .4rem 0; background: var(--page); }

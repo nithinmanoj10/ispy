@@ -46,11 +46,6 @@ input { display: block; width: 100%; height: 3.5rem; margin-top: .35rem; padding
 /* Inputs can't have the ::before and ::after layers, so draw the same thing directly. */
 input.ink { background: var(--paper); border: 2px solid var(--ink); }
 
-/* Leaderboard and photos */
-#ranking { counter-reset: place; }
-#ranking li { counter-increment: place; display: flex; align-items: baseline; gap: .9rem; padding: .8rem .75rem; border-bottom: 2px solid var(--line); font-size: 1.1rem; }
-#ranking li::before { content: counter(place); font-family: var(--hand); font-weight: 700; min-width: 1.6rem; }
-#ranking span { flex: 1; overflow-wrap: anywhere; }
-#ranking strong { font-size: 1.3rem; }
+/* Photos */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .75rem; }
 .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }

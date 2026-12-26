@@ -1,5 +1,4 @@
 import { $, el, connect, say, must, loadGame, photoUrl, every } from './common.js';
-import { rank } from './score.js';
 
 const db = connect('ispy-host'); // uses the login from host.html
 let state, current;
@@ -22,8 +21,8 @@ async function refresh() {
   const first = !state;
   state = await loadGame(db);
   $('title').textContent = state.game.title;
-  $('ranking').replaceChildren(...rank(state.players, state.prompts, state.submissions).slice(0, 5).map(r =>
-    el('li', {}, el('span', { textContent: r.name }), el('strong', { textContent: r.score }))));
+  const photos = state.submissions.length;
+  $('count').textContent = `${state.players.length} joined, ${photos} ${photos === 1 ? 'photo' : 'photos'} so far`;
   if (first) next();
 }
 

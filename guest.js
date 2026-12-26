@@ -1,7 +1,6 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { $, el, connect, say, must, busy, loadGame, splitPrompt, photoUrl, quote, every } from './common.js';
 import { prepare } from './photo.js';
-import { rank } from './score.js';
 
 const db = connect('ispy-guest');
 const uploads = new Map(); // prompt id -> { text, file, failed }
@@ -37,12 +36,8 @@ function render() {
 
   const { game, players, prompts, submissions } = state;
   const mine = new Map(submissions.filter(s => s.player_id === me).map(s => [s.prompt_id, s]));
-  const ranking = rank(players, prompts, submissions);
-  const row = ranking.find(r => r.id === me);
   $('title').textContent = game.title;
-  $('points').hidden = false;
-  $('points').replaceChildren(el('strong', { textContent: row.score }), ' points');
-  $('summary').textContent = `${row.name}, ${mine.size} of ${prompts.length} found`
+  $('summary').textContent = `${players.find(p => p.id === me).name}, ${mine.size} of ${prompts.length} found`
     + (game.is_open ? '' : '. The game is closed.');
 
   // Redrawing replaces the buttons, so put the keyboard focus back afterwards.
@@ -62,12 +57,26 @@ function render() {
       ariaLabel: `${name}, ${status}`, ariaPressed: prompt.id === openPrompt, onclick: () => open(prompt.id) },
       stage, el('span', { className: 'name', textContent: name })));
   }));
-  $('ranking').replaceChildren(...ranking.map(r =>
-    el('li', { className: r.id === me ? 'me' : '' }, el('span', { textContent: r.name }), el('strong', { textContent: r.score }))));
-  $('ranking').querySelector('.me')?.setAttribute('aria-current', 'true');
 
+  renderPeople();
   renderGallery();
   if (focused) $(focused)?.focus({ preventScroll: true });
+}
+
+// The guest's own row first, then everyone by name. One box per prompt, filled by that person's photo.
+function renderPeople() {
+  const { players, prompts, submissions } = state;
+  const photos = new Map(submissions.map(s => [s.path, s]));
+  const people = [...players].sort((a, b) => (b.id === me) - (a.id === me) || a.name.localeCompare(b.name));
+  $('joined').textContent = `${players.length} joined, ${submissions.length} ${submissions.length === 1 ? 'photo' : 'photos'}`;
+  $('people').replaceChildren(...people.map(p => {
+    const theirs = prompts.map(prompt => photos.get(`${p.id}/${prompt.id}`));
+    const boxes = theirs.map((s, i) => s
+      ? el('button', { id: `box-${s.path}`, className: 'box', ariaLabel: `${s.title}, by ${s.name}`, onclick: () => view(theirs.filter(Boolean), s) },
+        el('img', { loading: 'lazy', src: photoUrl(db, s, '_t'), alt: '' }))
+      : el('span', { className: 'box', role: 'img', ariaLabel: `${splitPrompt(prompts[i].title).name}, no photo yet` }));
+    return el('li', { className: p.id === me ? 'me' : '' }, el('span', { className: 'by', textContent: p.name }), el('span', { className: 'boxes' }, ...boxes));
+  }));
 }
 
 // One prompt at a time.
@@ -189,7 +198,7 @@ function renderPrompt(i, mine, next) {
   card.replaceChildren(el('div', { className: 'wall' }, el('div', { className: 'stage' }, piece)),
     el('div', { className: 'heading' },
       el('h2', { className: name.length > 45 ? 'long' : '', textContent: name }),
-      el('p', { className: done ? 'found' : '', innerHTML: done ? icon('tick') : '' }, done ? 'Found' : `${prompt.points} points`)));
+      ...(done ? [el('p', { className: 'found', innerHTML: icon('tick') }, 'Found')] : [])));
   if (done && !upload && (done.caption || state.game.is_open)) card.append(captionLine(done));
   else if (detail) card.append(el('p', { textContent: detail }));
 
@@ -235,11 +244,12 @@ $('caption-form').onsubmit = async event => {
 };
 $('cancel-caption').onclick = () => $('captioner').close();
 
-// All photos of one prompt side by side, so the phone's own scrolling does the swiping.
+// The photos of one prompt or one person side by side, so the phone's own scrolling does the swiping.
 const strip = $('viewer-photos');
+let viewing = [];
 const place = () => Math.round(strip.scrollLeft / strip.clientWidth);
 function view(photos, s) {
-  $('viewer-title').textContent = s.title;
+  viewing = photos;
   strip.replaceChildren(...photos.map(p => el('figure', {},
     el('img', { loading: 'lazy', src: photoUrl(db, p), alt: `${p.title}, by ${p.name}` }), el('figcaption', {}, ...words(p)))));
   $('viewer').showModal();
@@ -247,7 +257,8 @@ function view(photos, s) {
   showPlace();
 }
 function showPlace() {
-  const count = strip.children.length;
+  const count = viewing.length;
+  $('viewer-title').textContent = viewing[place()]?.title ?? '';
   $('viewer-count').textContent = count > 1 ? `${place() + 1} of ${count}` : '';
   $('previous').hidden = $('following').hidden = count < 2;
   $('previous').disabled = place() === 0;

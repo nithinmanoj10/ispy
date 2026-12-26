@@ -34,7 +34,7 @@ The couple's brochure drawings brought to a phone: brown ink outlines and flat p
 - Page, a light beige the couple chose, is the background everywhere. Never use blue as a page background: it is only for drawn waves and small details.
 - Marigold, coral and water colour the prompt frames. A picture frame's wood is a deeper marigold (`#edc56d`).
 - Roof green is only for main buttons and "found" ticks. Text is always ink, or white on roof green.
-- Marigold also marks the guest's own leaderboard row.
+- Marigold also marks the guest's own row on Participants.
 
 ## Typography
 
@@ -47,13 +47,14 @@ The couple's names are always `assets/art/names.svg`, drawn from Brittany Signat
 - **`.ink`:** the outline and offset colour. Set the colour with `--fill`. Inputs use a plain border instead.
 - **Buttons:** green for the main action, `.quiet` (paper) for the alternative. At least 3rem tall.
 - **Framed picture (`.stage` > `.piece`):** the object a prompt is about, holding a drawing until the guest's photo takes its place. `.film` is a film strip running off both screen edges, `.album` a record sleeve, `.hung` a picture frame with a name plaque. Sized from its stage, so the big one and the strip below share the same code. `looks` in `guest.js` picks the frame by prompt name; any other prompt gets the picture frame.
-- **Prompt text:** name as the heading, points or "Found" beside it, description below.
+- **Prompt text:** name as the heading, "Found" beside it once there is a photo, description below.
 - **Prompt pictures:** a green background marks the open one (as in the tabs), a tick marks found, a red mark means not sent.
 
 ## Pages
 
 - **Join:** the couple's names in script, the game's name large below, the whole lakeside drawing, where a light breeze moves the boat, clouds, birds and palms (slow, and off for reduced motion), the three small frames, then the form. The button must fit on a phone's first screen.
 - **Guest:** one prompt at a time, tabs at the bottom.
+- **Participants:** one row per person, the guest's own first and then by name. On the right, a dashed box per prompt, in prompt order, filled by that person's photo. A filled box opens the photo.
 - **Gallery:** made for a phone. One prompt at a time, chosen from a bar that stays at the top, then a two-column collage of the photos themselves: no frames, never cropped, each in its own shape with rounded corners. Guest name and caption sit below, left aligned. A tapped photo fills the phone's screen and swipes through the rest of that prompt.
 - **Big screen:** the photo on a paper mount, with the event name, top 5, QR code and event code beside it and the lake below. Before the first photo, the full brochure scene shows. Sized in rem, so it scales with the display.
 - **Host:** plain sections split by lines. One green button for each section's main action.

@@ -33,8 +33,7 @@ function render() {
   if (!$('prompt-list').contains(document.activeElement)) {
     $('prompt-list').replaceChildren(...prompts.map(prompt => {
       const title = el('input', { className: 'ink', value: prompt.title, required: true, maxLength: 120, ariaLabel: 'Prompt' });
-      const points = el('input', { className: 'ink points', type: 'number', min: 1, max: 1000, required: true, value: prompt.points, ariaLabel: 'Points' });
-      const form = el('form', { className: 'row' }, title, points, el('button', { className: 'ink quiet', textContent: 'Save' }),
+      const form = el('form', { className: 'row' }, title, el('button', { className: 'ink quiet', textContent: 'Save' }),
         el('button', { type: 'button', className: 'ink quiet', textContent: 'Delete', onclick: event => act(event.target, async () => {
           if (submissions.some(s => s.prompt_id === prompt.id)) throw new Error('Remove the photos for this prompt first.');
           if (confirm(`Delete "${prompt.title}"?`)) await must(db.from('prompts').delete().eq('id', prompt.id));
@@ -42,7 +41,7 @@ function render() {
       form.onsubmit = event => {
         event.preventDefault();
         act(event.submitter, () => must(db.from('prompts')
-          .update({ title: title.value.trim(), points: Number(points.value) }).eq('id', prompt.id)));
+          .update({ title: title.value.trim() }).eq('id', prompt.id)));
       };
       return el('li', {}, form);
     }));
@@ -78,7 +77,7 @@ function onSubmit(form, action) {
 onSubmit('login', () => must(db.auth.signInWithPassword({ email: $('email').value, password: $('password').value })));
 onSubmit('rename', () => must(db.from('game').update({ title: $('title').value.trim() }).eq('id', true)));
 onSubmit('add', async () => {
-  await must(db.from('prompts').insert({ title: $('new-title').value.trim(), points: Number($('new-points').value) }));
+  await must(db.from('prompts').insert({ title: $('new-title').value.trim() }));
   $('add').reset();
 });
 $('toggle').onclick = event => act(event.target, () =>

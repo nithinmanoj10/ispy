@@ -52,7 +52,7 @@ export async function loadGame(db) {
   const [game, players, prompts, submissions] = await Promise.all([
     must(db.from('game').select('title,is_open').single()),
     must(db.from('players').select('id,name')),
-    must(db.from('prompts').select('id,title,points').order('id')),
+    must(db.from('prompts').select('id,title').order('id')),
     must(db.from('submissions').select('player_id,prompt_id,created_at,caption').order('created_at', { ascending: false })),
   ]);
   document.title = game.title;

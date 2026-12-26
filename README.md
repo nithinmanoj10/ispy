@@ -4,7 +4,7 @@
 - `host.html`: prompts, open/close, remove photos, download everything
 - `screen.html`: big screen with photos, top 5 and the join QR code
 
-GitHub Pages serves these files. Supabase stores the players, scores and photos.
+GitHub Pages serves these files. Supabase stores the players and photos.
 
 ## Setup
 

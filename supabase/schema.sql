@@ -28,7 +28,8 @@ create unique index players_name_unique on public.players (lower(name));
 create table public.prompts (
   id bigint generated always as identity primary key,
   title text not null check (char_length(title) between 1 and 120),
-  points int not null default 10 check (points between 1 and 1000)
+  points int not null default 10 -- no longer used
+    check (points between 1 and 1000)
 );
 
 create table public.submissions (
@@ -95,7 +96,7 @@ exception when unique_violation then
 end;
 $$;
 
--- Points are only given once the photo has really been stored.
+-- A photo only counts once the photo has really been stored.
 create function public.submit_photo(prompt_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 declare base text := auth.uid() || '/' || submit_photo.prompt_id;
