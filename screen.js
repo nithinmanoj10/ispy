@@ -38,7 +38,7 @@ function next() {
   $('photo').onload = () => $('photo').animate([{ opacity: 0 }, { opacity: 1 }], 600);
   $('photo').src = photoUrl(db, s);
   $('photo').alt = s.title;
-  $('caption').textContent = `${s.title}, by ${s.name}`;
+  $('caption').replaceChildren(...(s.caption ? [el('q', { textContent: s.caption })] : []), `${s.title}, by ${s.name}`);
 }
 
 refresh().catch(error => say(error.message, true));

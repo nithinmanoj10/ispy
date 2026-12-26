@@ -54,6 +54,7 @@ The couple's names are always `assets/art/names.svg`, drawn from Brittany Signat
 
 - **Join:** the couple's names in script, the game's name large below, the whole lakeside drawing, where a light breeze moves the boat, clouds, birds and palms (slow, and off for reduced motion), the three small frames, then the form. The button must fit on a phone's first screen.
 - **Guest:** one prompt at a time, tabs at the bottom.
+- **Gallery:** made for a phone. One prompt at a time, chosen from a bar that stays at the top, then a two-column collage of the photos themselves: no frames, never cropped, each in its own shape with rounded corners. Guest name and caption sit below, left aligned. A tapped photo fills the phone's screen and swipes through the rest of that prompt.
 - **Big screen:** the photo on a paper mount, with the event name, top 5, QR code and event code beside it and the lake below. Before the first photo, the full brochure scene shows. Sized in rem, so it scales with the display.
 - **Host:** plain sections split by lines. One green button for each section's main action.
 

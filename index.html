@@ -16,6 +16,8 @@
 <svg hidden>
   <symbol id="record" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#3a2218" stroke="none"/><path d="M50 9a41 41 0 0 1 41 41M50 17a33 33 0 0 1 33 33M50 25a25 25 0 0 1 25 25M50 91A41 41 0 0 1 9 50M50 83a33 33 0 0 1-33-33M50 75a25 25 0 0 1-25-25" stroke="#a5836b" stroke-width="1.5"/><circle cx="50" cy="50" r="17" fill="#fbe5ae" stroke="none"/><circle cx="50" cy="50" r="3" fill="#3a2218" stroke="none"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.2c0-.9.6-1.4 1.5-1.4h2.6L9 4.6h6l1.5 2.2H19c.9 0 1.5.6 1.5 1.4v9.4c0 .9-.6 1.4-1.5 1.4H5c-.9 0-1.5-.5-1.5-1.4z"/><circle cx="12" cy="12.8" r="3.6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.8l4.5 4.5L19 7"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 5v8.5M12 18.5v.1"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6.500 5.500 8 8 5M4 12.500 5.500 14 8 11M4 18.500 5.500 20 8 17M11.500 7H20M11.500 13H20M11.500 19H20"/></symbol>
@@ -57,7 +59,7 @@
     </div>
     <p id="code-hint" class="small">The event code is on the big screen.</p>
     <button class="ink">Join the game</button>
-    <p class="small">Everyone in the game can see your name and photos.</p>
+    <p class="small">Everyone in the game can see your name, photos and captions.</p>
   </div>
 </form>
 
@@ -67,7 +69,7 @@
     <ul id="prompt-list" aria-label="All prompts"></ul>
   </section>
   <section id="leaderboard" hidden><h2>Leaderboard</h2><ol id="ranking"></ol></section>
-  <section id="gallery" hidden><h2>Gallery</h2><div id="photos" class="grid"></div></section>
+  <section id="gallery" aria-label="Gallery" hidden><div id="gallery-tabs"></div><div id="photos"></div></section>
   <nav>
     <button data-tab="prompts" aria-pressed="true"><svg aria-hidden="true"><use href="#i-list"/></svg>Prompts</button>
     <button data-tab="leaderboard" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cup"/></svg>Leaderboard</button>
@@ -86,10 +88,25 @@
   <form method="dialog"><button id="choose" class="ink">Choose my photo</button><button class="ink quiet">Not yet</button></form>
 </dialog>
 
-<dialog id="viewer" aria-labelledby="viewer-caption">
-  <img id="viewer-photo" alt="">
-  <p id="viewer-caption"></p>
-  <form method="dialog"><button class="ink quiet">Close</button></form>
+<dialog id="captioner" aria-labelledby="caption-title">
+  <h2 id="caption-title">Caption your photo</h2>
+  <form id="caption-form">
+    <label>Caption <input id="caption" class="ink" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
+    <p class="small">Up to 80 characters. It shows in the gallery and on the big screen.</p>
+    <p id="caption-error" class="error" role="alert"></p>
+    <button id="save-caption" class="ink">Save caption</button>
+    <button id="cancel-caption" type="button" class="ink quiet">Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <header><h2 id="viewer-title"></h2><p id="viewer-count" aria-live="polite"></p></header>
+  <div id="viewer-photos"></div>
+  <form method="dialog">
+    <button type="button" id="previous" class="ink quiet" aria-label="Previous photo"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button class="ink quiet" autofocus>Close</button>
+    <button type="button" id="following" class="ink quiet" aria-label="Next photo"><svg aria-hidden="true"><use href="#i-forward"/></svg></button>
+  </form>
 </dialog>
 </body>
 </html>

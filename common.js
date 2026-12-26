@@ -53,7 +53,7 @@ export async function loadGame(db) {
     must(db.from('game').select('title,is_open').single()),
     must(db.from('players').select('id,name')),
     must(db.from('prompts').select('id,title,points').order('id')),
-    must(db.from('submissions').select('player_id,prompt_id,created_at').order('created_at', { ascending: false })),
+    must(db.from('submissions').select('player_id,prompt_id,created_at,caption').order('created_at', { ascending: false })),
   ]);
   document.title = game.title;
   const names = new Map(players.map(p => [p.id, p.name]));
@@ -69,6 +69,8 @@ export async function loadGame(db) {
 // The time in the link makes browsers fetch a retaken photo instead of the old one.
 export const photoUrl = (db, s, suffix = '') =>
   `${db.storage.from('gallery').getPublicUrl(s.path + suffix).data.publicUrl}?v=${Date.parse(s.created_at)}`;
+
+export const quote = text => `“${text}”`;
 
 export function every(ms, action) {
   const tick = () => { if (!document.hidden) action().catch(console.error); };

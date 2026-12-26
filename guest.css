@@ -58,6 +58,7 @@ section { flex: 1; width: 100%; max-width: 30rem; margin: 0 auto; padding: .25re
 .actions { display: flex; flex-direction: row-reverse; gap: .9rem; margin-top: .9rem; }
 .actions .ink { flex: 1; width: auto; }
 
+:root { --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Crect x='3' width='14' height='10' rx='3' fill='%23fffdf6'/%3E%3C/svg%3E"); }
 /* Framed pictures. Sized from the stage around them, so the big one and the strip share this. */
 .stage { display: grid; place-items: center; container-type: size; }
 .piece { position: relative; display: flex; height: var(--h); }
@@ -66,7 +67,7 @@ section { flex: 1; width: 100%; max-width: 30rem; margin: 0 auto; padding: .25re
 .art .photo { object-fit: cover; }
 
 .film { --h: min(94cqh, 68cqw); width: 108%; justify-content: center; align-items: center; gap: calc(var(--h) * .045); background: var(--ink); overflow: hidden; }
-.film::before, .film::after { content: ""; position: absolute; inset: calc(var(--h) * .035) 0 auto; height: calc(var(--h) * .06); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Crect x='3' width='14' height='10' rx='3' fill='%23fffdf6'/%3E%3C/svg%3E") center / auto 100% repeat-x; }
+.film::before, .film::after { content: ""; position: absolute; inset: calc(var(--h) * .035) 0 auto; height: calc(var(--h) * .06); background: var(--holes) center / auto 100% repeat-x; }
 .film::after { inset-block: auto calc(var(--h) * .035); }
 .film .art, .film i { flex: none; height: calc(var(--h) * .74); width: calc(var(--h) * 1.23); overflow: hidden; border-radius: calc(var(--h) * .03); }
 .film i { background: var(--wave); }
@@ -82,8 +83,8 @@ section { flex: 1; width: 100%; max-width: 30rem; margin: 0 auto; padding: .25re
 .record svg { width: 100%; height: 100%; }
 
 .hung { --h: min(100cqh, 70cqw); padding-top: calc(var(--h) * .13); align-items: end; gap: .9rem; }
-.hung .art { --wood: calc(var(--h) * .065); height: 100%; width: calc(var(--h) * .82); border: 2px solid var(--ink); border-radius: 3px;
-  background: linear-gradient(var(--paper) 0 0) center / calc(100% - 2 * var(--wood)) calc(100% - 2 * var(--wood)) no-repeat,
+.hung .art { --wood: calc(var(--h) * .065); height: 100%; width: calc(var(--h) * .82); border: 2px solid var(--ink); border-radius: 3px; }
+.hung .art { background: linear-gradient(var(--paper) 0 0) center / calc(100% - 2 * var(--wood)) calc(100% - 2 * var(--wood)) no-repeat,
     linear-gradient(to top right, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 0 100% / var(--wood) var(--wood) no-repeat,
     linear-gradient(to top right, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 100% 0 / var(--wood) var(--wood) no-repeat,
     linear-gradient(to top left, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 0 0 / var(--wood) var(--wood) no-repeat,
@@ -113,17 +114,57 @@ nav { position: sticky; bottom: 0; z-index: 1; display: flex; gap: .25rem; justi
 nav button { flex: 1; max-width: 9.5rem; min-height: 3.6rem; padding: .3rem 0; border: 0; border-radius: 14px; background: none; font-size: .95rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 nav button[aria-pressed=true] { background: #cfe3b6; }
 
-#leaderboard h2, #gallery h2 { margin-bottom: .75rem; }
+#leaderboard h2 { margin-bottom: .75rem; }
 #ranking .me { background: var(--marigold); border-radius: 14px; border-bottom-color: transparent; }
-.grid:not(:has(button)) { display: block; }
-.grid button { padding: 0; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--water); }
+
+/* Gallery: one prompt at a time, a two-column collage of whole photos. */
+#gallery-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: .25rem; margin: 0 -.5rem .75rem; padding: .4rem 0; background: var(--page); }
+#gallery-tabs button { flex: 1 1 auto; min-height: 2.9rem; padding: .3rem .4rem; border: 0; border-radius: 14px; background: none; font-size: 1rem; line-height: 1.15; }
+#gallery-tabs button[aria-pressed=true] { background: #cfe3b6; }
+#photos { display: flex; gap: .75rem; align-items: flex-start; }
+#photos ul { flex: 1; min-width: 0; }
+#photos li { margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+#photos li button { display: block; width: 100%; margin-bottom: .5rem; padding: 0; border: 0; border-radius: 14px; background: none; }
+#photos li img { width: 100%; border-radius: 14px; background: var(--line) center / cover; }
+#photos :is(.by, q) { padding: 0 .25rem; }
+#photos q { font-size: 1rem; text-wrap: pretty; }
+.by { display: block; font-family: var(--hand); font-weight: 600; line-height: 1.3; }
+.waiting { flex: 1; padding-top: 1rem; text-align: center; }
+.waiting .piece { --h: 13rem; margin: 0 auto 1rem; }
+.waiting .album { width: calc(var(--h) * 1.3); }
+.waiting .film { width: calc(var(--h) * 1.3); }
+.waiting .film i { display: none; }
+.waiting .hung { width: fit-content; }
+.waiting .ink { margin-top: 1rem; }
+q { display: block; font-size: 1.2rem; line-height: 1.35; quotes: "“" "”"; text-wrap: balance; }
+
+.my-caption { margin-top: .3rem; min-height: 4.6rem; overflow-wrap: anywhere; }
+.link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--roof); font-size: 1.05rem; text-decoration: underline; text-underline-offset: .2em; }
 
 dialog { width: min(30rem, 100vw - 2rem); padding: 1.5rem; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper); color: inherit; }
 dialog::backdrop { background: rgb(58 34 24 / .55); }
 dialog p { margin-top: .75rem; }
 dialog .ink { margin-top: 1rem; }
-#viewer { width: fit-content; max-width: min(60rem, 100vw - 1.5rem); padding: .75rem; }
-#viewer img { max-width: 100%; max-height: 70vh; margin: auto; border-radius: 12px; }
+#caption-form p { margin-top: 0; }
+#caption-error:not(:empty) { margin-top: .5rem; }
+#viewer { width: min(50rem, 100vw - 1.5rem); max-width: none; padding: .9rem; }
+#viewer header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; max-width: none; padding: 0 .25rem .6rem; }
+#viewer header h2 { font-size: 1.4rem; }
+#viewer header p { margin: 0; flex: none; }
+#viewer-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+#viewer figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; }
+#viewer img { width: 100%; height: 56vh; height: 56svh; object-fit: contain; }
+#viewer figcaption { min-height: 4.4rem; padding: .6rem .25rem 0; text-align: center; overflow-wrap: anywhere; }
+#viewer form { display: flex; gap: .9rem; }
+#viewer form .ink { margin-top: .6rem; }
+#previous, #following { flex: 0 0 3.5rem; padding: 0; }
+@media (max-width: 40rem) { /* on a phone the open photo gets the whole screen */
+  #viewer { width: 100vw; height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  #viewer[open] { display: flex; flex-direction: column; }
+  #viewer-photos { flex: 1; min-height: 0; margin: 0 -.9rem; }
+  #viewer img { flex: 1; min-height: 0; height: auto; }
+  #viewer figcaption { padding-inline: 1.25rem; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* A light breeze. Different speeds, so nothing moves in step. */

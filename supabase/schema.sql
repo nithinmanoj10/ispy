@@ -35,6 +35,7 @@ create table public.submissions (
   player_id uuid not null references public.players on delete cascade,
   prompt_id bigint not null references public.prompts, -- no cascade: a prompt with photos can't be deleted
   created_at timestamptz not null default now(),
+  caption text not null default '' check (char_length(caption) <= 80),
   primary key (player_id, prompt_id)
 );
 
@@ -113,9 +114,19 @@ begin
 end;
 $$;
 
-revoke execute on function public.join_game, public.submit_photo, public.can_upload,
+create function public.save_caption(prompt_id bigint, caption text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not (select is_open from public.game) then raise exception 'The game is closed'; end if;
+  update public.submissions s set caption = trim(coalesce(save_caption.caption, ''))
+  where s.player_id = auth.uid() and s.prompt_id = save_caption.prompt_id;
+  if not found then raise exception 'Add a photo first'; end if;
+end;
+$$;
+
+revoke execute on function public.join_game, public.submit_photo, public.save_caption, public.can_upload,
   public.is_host, public.is_player from public, anon;
-grant execute on function public.join_game, public.submit_photo, public.can_upload,
+grant execute on function public.join_game, public.submit_photo, public.save_caption, public.can_upload,
   public.is_host, public.is_player to authenticated;
 
 -- ---------- Who can see and change what ----------
@@ -132,7 +143,7 @@ revoke all on public.game, public.event_secret, public.hosts, public.players,
 grant select, update on public.game to authenticated;
 grant select on public.event_secret, public.players to authenticated;
 grant select, insert, update, delete on public.prompts to authenticated;
-grant select, delete on public.submissions to authenticated;
+grant select, delete, update (caption) on public.submissions to authenticated;
 
 create policy "read game" on public.game for select to authenticated using (true);
 create policy "host edits game" on public.game for update to authenticated using ((select public.is_host()));
@@ -145,6 +156,8 @@ create policy "host edits prompts" on public.prompts for all to authenticated
   using ((select public.is_host())) with check ((select public.is_host()));
 create policy "read submissions" on public.submissions for select to authenticated
   using ((select public.is_player()) or (select public.is_host()));
+create policy "host edits captions" on public.submissions for update to authenticated
+  using ((select public.is_host())) with check ((select public.is_host()));
 create policy "host removes submissions" on public.submissions for delete to authenticated
   using ((select public.is_host()));
 

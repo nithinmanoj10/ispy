@@ -25,6 +25,8 @@ GitHub Pages serves these files. Supabase stores the players, scores and photos.
    **Settings > Pages > Deploy from a branch > main / root**.
 6. Open `host.html` on the published site and log in. It shows the guest link. `screen.html` shows it as a QR code.
 
+If your database was made before photo captions existed, also run `supabase/captions.sql` once in the SQL Editor.
+
 ## Try it on this computer
 
     python3 -m http.server 8000

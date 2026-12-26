@@ -1,4 +1,4 @@
-import { $, el, connect, say, must, busy, loadGame, photoUrl, every } from './common.js';
+import { $, el, connect, say, must, busy, loadGame, photoUrl, quote, every } from './common.js';
 import { zip } from './zip.js';
 
 const db = connect('ispy-host');
@@ -51,8 +51,12 @@ function render() {
   $('photos').replaceChildren(...(submissions.length ? submissions.map(s => el('figure', {},
     el('a', { href: photoUrl(db, s), target: '_blank' },
       el('img', { loading: 'lazy', src: photoUrl(db, s, '_t'), alt: s.title })),
-    el('figcaption', { textContent: `${s.title}, by ${s.name}` }),
-    el('button', { className: 'ink quiet', textContent: 'Remove', onclick: event => act(event.target, async () => {
+    el('figcaption', { textContent: `${s.title}, by ${s.name}${s.caption ? `: ${quote(s.caption)}` : ''}` }),
+    ...(s.caption ? [el('button', { className: 'ink quiet', textContent: 'Remove caption', onclick: event => act(event.target, async () => {
+      if (!confirm(`Remove the caption ${quote(s.caption)}?`)) return;
+      await must(db.from('submissions').update({ caption: '' }).match({ player_id: s.player_id, prompt_id: s.prompt_id }));
+    }) })] : []),
+    el('button', { className: 'ink quiet', textContent: 'Remove photo', onclick: event => act(event.target, async () => {
       if (!confirm(`Remove this photo by ${s.name}? This can't be undone.`)) return;
       // Files first: if that fails, the photo is still listed here to try again.
       await must(db.storage.from('gallery').remove([s.path, `${s.path}_t`]));

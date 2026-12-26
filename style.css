@@ -12,9 +12,9 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.45 Andika, Verdana, sans-serif; accent-color: var(--roof); caret-color: var(--roof); }
 ::selection { background: var(--marigold); }
-h1, h2, p, ul, ol { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, strong, button, label { font-family: var(--hand); font-weight: 600; }
+h1, h2, h3, strong, button, label { font-family: var(--hand); font-weight: 600; }
 h1 { font-size: 2rem; line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
 h2 { font-size: 1.75rem; line-height: 1.12; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
 img, svg { display: block; }
