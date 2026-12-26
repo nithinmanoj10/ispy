@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f1ee">
-<title>I Spy</title>
+<title>Through Your Lens</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="guest.css">
@@ -25,20 +25,37 @@
 
 <main>
 <header>
-  <h1 id="title">I Spy</h1>
+  <img class="names" src="assets/art/names.svg" alt="Gayathri &amp; Nithin">
+  <h1 id="title">Through Your Lens</h1>
   <p id="points" hidden></p>
-  <p id="summary"></p>
+  <p id="summary">Photo Scavenger Hunt</p>
 </header>
 <p id="message" role="status"></p>
 
 <form id="join" hidden>
-  <div class="scene"><img src="assets/art/birds.webp" alt="" class="birds"></div>
-  <div class="water">
-    <svg class="waves" viewBox="0 0 390 60" aria-hidden="true"><g class="tint"><path d="M10 17c50-13 90 9 150 0s80-8 110 0"/><path d="M190 46c50-12 80 8 130 0s40-6 56-3"/></g><path d="M12 14c50-13 90 9 150 0s80-8 112 1"/><path d="M194 43c50-12 80 8 130 0s40-6 58-3"/></svg>
-    <img src="assets/art/boat.webp" alt="" class="boat">
-    <p>Find each prompt, snap a photo and collect points.</p>
-    <label>Your name <input id="name" class="ink" required maxlength="30" autocomplete="name"></label>
-    <label id="code-label">Event code <input id="code" class="ink" required autocomplete="off" autocapitalize="none"></label>
+  <!-- Cut from one drawing. The positions put each piece back where it was. -->
+  <div class="scene"><div>
+    <img class="clouds clouds-a" src="assets/art/clouds-a.webp" alt="" style="left: 11.27%; top: 6.91%; width: 69.23%">
+    <img class="clouds clouds-b" src="assets/art/clouds-b.webp" alt="" style="left: 24.37%; top: 6.33%; width: 66.03%">
+    <img class="birds birds" src="assets/art/birds.webp" alt="" style="left: 57.06%; top: 0.25%; width: 7.37%">
+    <img class="palm palm-1" src="assets/art/palm-1.webp" alt="" style="left: 24.41%; top: 21.38%; width: 4.38%; transform-origin: 48% 98%">
+    <img class="palm palm-2" src="assets/art/palm-2.webp" alt="" style="left: 42.25%; top: 16.61%; width: 11.09%; transform-origin: 41% 99%">
+    <img class="palm palm-3" src="assets/art/palm-3.webp" alt="" style="left: 73.23%; top: 34.29%; width: 5.15%; transform-origin: 41% 100%">
+    <img class="lake" src="assets/art/lake.webp" alt="">
+    <img class="boat" src="assets/art/boat.webp" alt="">
+  </div></div>
+  <div class="entry">
+    <div class="trio" aria-hidden="true">
+      <span class="stage"><span class="piece film"><i></i><span class="art"><span class="still"></span></span><i></i></span></span>
+      <span class="stage"><span class="piece album"><span class="record"><svg viewBox="0 0 100 100"><use href="#record"/></svg></span><span class="art"><img src="assets/art/guitar.webp" alt=""></span></span></span>
+      <span class="stage"><span class="piece hung"><span class="string"><svg viewBox="0 0 80 26"><path d="M8 26 40 5l32 21"/><circle cx="40" cy="4" r="3"/></svg></span><span class="art"><img src="assets/art/rings.webp" alt=""></span></span></span>
+    </div>
+    <p class="line">Three photos to take. <span>One evening to find them.</span></p>
+    <div class="fields">
+      <label>Your name <input id="name" class="ink" required maxlength="30" autocomplete="name"></label>
+      <label id="code-label">Event code <input id="code" class="ink" required autocomplete="off" autocapitalize="none" aria-describedby="code-hint"></label>
+    </div>
+    <p id="code-hint" class="small">The event code is on the big screen.</p>
     <button class="ink">Join the game</button>
     <p class="small">Everyone in the game can see your name and photos.</p>
   </div>

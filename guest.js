@@ -14,7 +14,7 @@ let justFound; // its photo gets a small entrance
 
 if (location.hash.length > 1) {
   $('code').value = location.hash.slice(1);
-  $('code-label').hidden = true;
+  $('code-label').hidden = $('code-hint').hidden = true;
 }
 
 async function refresh() {

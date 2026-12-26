@@ -39,11 +39,11 @@ A private game for one party that runs in the phone's browser, with nothing to i
 - Photos up to 3 MB are stored untouched, and larger ones are compressed. Guests see smaller copies without location data.
 - Pages refresh every 20 seconds.
 - Terms used in the app: prompt, points, leaderboard, gallery, big screen, host.
-- Undecided: the couple's names or event title to show, the event date and the venue.
+- The join page shows "Gayathri & Nithin", "Through Your Lens" and "Photo Scavenger Hunt". The date is left out on purpose. The big screen shows the event code.
 
 ## Brand Commitments
 
-- Working title: "I Spy". The host can change the event name on the host page.
+- The game is called "Through Your Lens". The name shown during the game and on the big screen is the event name on the host page. The couple's names, Gayathri & Nithin, sit above it in script.
 
 ## Evidence on Hand
 

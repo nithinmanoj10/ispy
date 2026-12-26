@@ -11,6 +11,7 @@ body:has(#photo[hidden]) figure::before, body:has(#photo[hidden]) figure::after 
 body:has(#photo[hidden]) figcaption { font-size: 3.5rem; }
 
 aside { gap: .75rem; padding: 2rem 2.25rem 1rem 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.names { width: 17rem; margin-bottom: .6rem; }
 h1 { font-size: 2.4rem; }
 .ink::after { border-width: max(2px, .13rem); }
 #ranking li { padding: .38rem 0; font-size: 1.5rem; }
@@ -18,9 +19,10 @@ h1 { font-size: 2.4rem; }
 #ranking span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #ranking strong { font-size: 1.7rem; }
 #join { text-align: center; font: 600 1.7rem/1.2 var(--hand); }
-#qr svg { width: 14.5rem; height: 14.5rem; margin: 0 auto .4rem; border: 2px solid var(--ink); border-radius: 14px; }
+#qr svg { width: 13rem; height: 13rem; margin: 0 auto .4rem; border: 2px solid var(--ink); border-radius: 14px; }
 
-#qr:empty + p { display: none; }
+#code { font-size: 1.4rem; overflow-wrap: anywhere; }
+#qr:empty ~ p { display: none; }
 
 #water { grid-column: 1 / -1; }
 #water img { height: 4.8rem; margin: 0 auto; }

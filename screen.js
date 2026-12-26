@@ -16,6 +16,7 @@ async function refresh() {
     const qr = qrcode(0, 'M');
     qr.addData(`${new URL('./', location.href)}#${secret.code}`);
     qr.make();
+    $('code').replaceChildren('Event code: ', el('strong', { textContent: secret.code }));
     $('qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 4, alt: 'QR code to join the game' });
   }
   const first = !state;

@@ -1,5 +1,5 @@
 ---
-name: I Spy
+name: Through Your Lens
 colors:
   ink: "#3a2218"
   paper: "#fffdf6"
@@ -40,6 +40,8 @@ The couple's brochure drawings brought to a phone: brown ink outlines and flat p
 
 Grandstander for headings, buttons and labels. Andika, made for easy reading, for everything else. No text below 0.95rem. Both are served from `assets/fonts`.
 
+The couple's names are always `assets/art/names.svg`, drawn from Brittany Signature (free for personal use only). The font file itself must not be added to this public repository. Use it for the names only.
+
 ## Components
 
 - **`.ink`:** the outline and offset colour. Set the colour with `--fill`. Inputs use a plain border instead.
@@ -50,8 +52,9 @@ Grandstander for headings, buttons and labels. Andika, made for easy reading, fo
 
 ## Pages
 
+- **Join:** the couple's names in script, the game's name large below, the whole lakeside drawing, where a light breeze moves the boat, clouds, birds and palms (slow, and off for reduced motion), the three small frames, then the form. The button must fit on a phone's first screen.
 - **Guest:** one prompt at a time, tabs at the bottom.
-- **Big screen:** the photo on a paper mount, with the event name, top 5 and QR code beside it and the boat below. Before the first photo, the full brochure scene shows. Sized in rem, so it scales with the display.
+- **Big screen:** the photo on a paper mount, with the event name, top 5, QR code and event code beside it and the lake below. Before the first photo, the full brochure scene shows. Sized in rem, so it scales with the display.
 - **Host:** plain sections split by lines. One green button for each section's main action.
 
 ## Artwork

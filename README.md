@@ -1,4 +1,4 @@
-# I Spy: photo scavenger hunt
+# Through Your Lens: photo scavenger hunt
 
 - `index.html`: the guest game
 - `host.html`: prompts, open/close, remove photos, download everything

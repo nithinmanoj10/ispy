@@ -1,10 +1,10 @@
--- I Spy: paste this whole file into the Supabase SQL editor and run it once.
+-- Through Your Lens: paste this whole file into the Supabase SQL editor and run it once.
 
 -- ---------- Tables ----------
 
 create table public.game (
   id boolean primary key default true check (id), -- only one row can exist
-  title text not null default 'I Spy' check (char_length(title) between 1 and 60),
+  title text not null default 'Through Your Lens' check (char_length(title) between 1 and 60),
   is_open boolean not null default true
 );
 
