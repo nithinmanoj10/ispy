@@ -46,5 +46,5 @@ delete from public.players;
 
 - The day before: open the host page. Free Supabase projects pause after a week without use.
 - Test one iPhone and one Android phone on the venue's network.
-- When the time is up: close the game, pick a winner for each prompt on the host page, then press **Show the winners to everyone**.
+- When the time is up: close the game and pick a winner for each prompt on the host page. Then present them from the big screen: space, the right arrow, a click or a presentation clicker goes on, the left arrow goes back. Phones show the winners at the last step.
 - Afterwards: download all photos on a computer. They arrive as one ZIP file.

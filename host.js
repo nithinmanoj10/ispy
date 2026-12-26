@@ -123,7 +123,7 @@ $('toggle').onclick = event => act(event.target, () =>
   must(db.from('game').update({ is_open: !state.game.is_open, winners_shown: false }).eq('id', true)));
 $('reveal').onclick = event => act(event.target, async () => {
   const missing = state.prompts.length - state.winners.length;
-  if (!state.revealed && !confirm(missing ? `${missing} of ${state.prompts.length} prompts have no winner yet. Show the others to everyone?` : 'Show the winners to everyone now?')) return;
+  if (!state.revealed && !confirm(missing ? `${missing} of ${state.prompts.length} prompts have no winner yet. Show the others on every phone now?` : 'Show the winners on every phone now? If you want to present them on the big screen, do that first.')) return;
   await must(db.from('game').update({ winners_shown: !state.revealed }).eq('id', true));
 });
 $('logout').onclick = event => act(event.target, () => must(db.auth.signOut()));

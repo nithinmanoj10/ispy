@@ -8,18 +8,23 @@
 <title>Through Your Lens</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="frames.css">
 <link rel="stylesheet" href="screen.css">
 <script src="vendor/supabase-2.121.0.js" defer></script>
 <script src="vendor/qrcode-2.0.4.js" defer></script>
 <script type="module" src="screen.js"></script>
 </head>
 <body>
+<svg hidden><symbol id="record" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#3a2218" stroke="none"/><path d="M50 9a41 41 0 0 1 41 41M50 17a33 33 0 0 1 33 33M50 25a25 25 0 0 1 25 25M50 91A41 41 0 0 1 9 50M50 83a33 33 0 0 1-33-33M50 75a25 25 0 0 1-25-25" stroke="#a5836b" stroke-width="1.5"/><circle cx="50" cy="50" r="17" fill="#fbe5ae" stroke="none"/><circle cx="50" cy="50" r="3" fill="#3a2218" stroke="none"/></symbol></svg>
 <p id="message" role="status"></p>
-<figure class="ink"><img id="photo" alt="" hidden><figcaption id="caption">The first photo will appear here</figcaption></figure>
+<div id="stage" class="stage"></div>
 <aside>
-  <div><img class="names" src="assets/art/names.svg" alt="Gayathri &amp; Nithin"><h1 id="title">Through Your Lens</h1><p id="count"></p></div>
-  <div id="join"><div id="qr"></div><p>Scan to join</p><p id="code"></p></div>
+  <div id="top"><img class="names" src="assets/art/names.svg" alt="Gayathri &amp; Nithin"><h1 id="title">Through Your Lens</h1><p id="count"></p></div>
+  <div id="words"></div>
+  <div id="join" hidden><div id="qr"></div><p>Scan to join</p><p id="code"></p></div>
 </aside>
+<section id="full" hidden></section>
+<div id="confetti" aria-hidden="true"></div>
 <div id="water"><img src="assets/art/waves.webp" alt=""></div>
 </body>
 </html>

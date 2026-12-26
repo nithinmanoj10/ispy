@@ -1,0 +1,39 @@
+:root { --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Crect x='3' width='14' height='10' rx='3' fill='%23fffdf6'/%3E%3C/svg%3E"); }
+/* Framed pictures. Sized from the stage around them, so the big one and the strip share this. */
+.stage { display: grid; place-items: center; container-type: size; }
+.piece { position: relative; display: flex; height: var(--h); }
+.art { position: relative; flex: none; padding: 0; background: none; border: 0; border-radius: 0; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.art .photo { object-fit: cover; }
+
+.film { --h: min(94cqh, 68cqw); width: 108%; justify-content: center; align-items: center; gap: calc(var(--h) * .045); background: var(--ink); overflow: hidden; }
+.film::before, .film::after { content: ""; position: absolute; inset: calc(var(--h) * .035) 0 auto; height: calc(var(--h) * .06); background: var(--holes) center / auto 100% repeat-x; }
+.film::after { inset-block: auto calc(var(--h) * .035); }
+.film .art, .film i { flex: none; height: calc(var(--h) * .74); width: calc(var(--h) * 1.23); overflow: hidden; border-radius: calc(var(--h) * .03); }
+.film i { background: var(--wave); }
+.film i:last-child { background: var(--coral); }
+.still { position: absolute; inset: 0; background: var(--paper) url("assets/art/lakeside.webp") 62% 60% / 150% auto no-repeat; }
+
+.album { --h: min(96cqh, 68cqw); width: calc(var(--h) * 1.3); }
+.album .art { width: var(--h); background: var(--coral); border: 2px solid var(--ink); border-radius: calc(var(--h) * .025); }
+.album .art img:not(.photo) { padding: 7%; }
+.record { position: absolute; right: 0; top: 4%; height: 92%; aspect-ratio: 1; }
+.record svg { width: 100%; height: 100%; }
+
+.hung { --h: min(100cqh, 70cqw); padding-top: calc(var(--h) * .13); align-items: end; gap: .9rem; }
+.hung .art { --wood: calc(var(--h) * .065); height: 100%; width: calc(var(--h) * .82); border: 2px solid var(--ink); border-radius: 3px; }
+.hung .art { background: linear-gradient(var(--paper) 0 0) center / calc(100% - 2 * var(--wood)) calc(100% - 2 * var(--wood)) no-repeat,
+    linear-gradient(to top right, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 0 100% / var(--wood) var(--wood) no-repeat,
+    linear-gradient(to top right, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 100% 0 / var(--wood) var(--wood) no-repeat,
+    linear-gradient(to top left, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 0 0 / var(--wood) var(--wood) no-repeat,
+    linear-gradient(to top left, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 100% 100% / var(--wood) var(--wood) no-repeat,
+    #edc56d; }
+.hung .art img { inset: var(--wood); width: calc(100% - 2 * var(--wood)); height: calc(100% - 2 * var(--wood)); outline: 2px solid var(--ink); }
+.hung .art img:not(.photo) { padding: 8%; }
+.string { position: absolute; top: 0; left: calc(var(--h) * .19); width: calc(var(--h) * .44); height: calc(var(--h) * .13); }
+.string svg { width: 100%; height: 100%; }
+.string circle { fill: var(--ink); }
+
+@keyframes wind { from { translate: calc(var(--h) * 1.27); } }
+@keyframes slide-out { from { translate: -28%; rotate: -160deg; } }
+@keyframes settle { from { rotate: -7deg; } 35% { rotate: 4deg; } 65% { rotate: -2deg; } 85% { rotate: .8deg; } }

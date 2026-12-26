@@ -56,43 +56,8 @@ section { flex: 1; width: 100%; max-width: 30rem; margin: 0 auto; padding: .25re
 .actions { display: flex; flex-direction: row-reverse; gap: .9rem; margin-top: .9rem; }
 .actions .ink { flex: 1; width: auto; }
 
-:root { --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Crect x='3' width='14' height='10' rx='3' fill='%23fffdf6'/%3E%3C/svg%3E"); }
-/* Framed pictures. Sized from the stage around them, so the big one and the strip share this. */
-.stage { display: grid; place-items: center; container-type: size; }
-.piece { position: relative; display: flex; height: var(--h); }
-.art { position: relative; flex: none; padding: 0; background: none; border: 0; border-radius: 0; }
-.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.art .photo { object-fit: cover; }
-
-.film { --h: min(94cqh, 68cqw); width: 108%; justify-content: center; align-items: center; gap: calc(var(--h) * .045); background: var(--ink); overflow: hidden; }
-.film::before, .film::after { content: ""; position: absolute; inset: calc(var(--h) * .035) 0 auto; height: calc(var(--h) * .06); background: var(--holes) center / auto 100% repeat-x; }
-.film::after { inset-block: auto calc(var(--h) * .035); }
-.film .art, .film i { flex: none; height: calc(var(--h) * .74); width: calc(var(--h) * 1.23); overflow: hidden; border-radius: calc(var(--h) * .03); }
-.film i { background: var(--wave); }
-.film i:last-child { background: var(--coral); }
-.still { position: absolute; inset: 0; background: var(--paper) url("assets/art/lakeside.webp") 62% 60% / 150% auto no-repeat; }
 #prompt .film { rotate: -2deg; }
 .film .art:focus-visible { outline-color: var(--marigold); outline-offset: 0; }
-
-.album { --h: min(96cqh, 68cqw); width: calc(var(--h) * 1.3); }
-.album .art { width: var(--h); background: var(--coral); border: 2px solid var(--ink); border-radius: calc(var(--h) * .025); }
-.album .art img:not(.photo) { padding: 7%; }
-.record { position: absolute; right: 0; top: 4%; height: 92%; aspect-ratio: 1; }
-.record svg { width: 100%; height: 100%; }
-
-.hung { --h: min(100cqh, 70cqw); padding-top: calc(var(--h) * .13); align-items: end; gap: .9rem; }
-.hung .art { --wood: calc(var(--h) * .065); height: 100%; width: calc(var(--h) * .82); border: 2px solid var(--ink); border-radius: 3px; }
-.hung .art { background: linear-gradient(var(--paper) 0 0) center / calc(100% - 2 * var(--wood)) calc(100% - 2 * var(--wood)) no-repeat,
-    linear-gradient(to top right, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 0 100% / var(--wood) var(--wood) no-repeat,
-    linear-gradient(to top right, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 100% 0 / var(--wood) var(--wood) no-repeat,
-    linear-gradient(to top left, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 0 0 / var(--wood) var(--wood) no-repeat,
-    linear-gradient(to top left, #0000 calc(50% - 1px), var(--ink) 0 calc(50% + 1px), #0000 0) 100% 100% / var(--wood) var(--wood) no-repeat,
-    #edc56d; }
-.hung .art img { inset: var(--wood); width: calc(100% - 2 * var(--wood)); height: calc(100% - 2 * var(--wood)); outline: 2px solid var(--ink); }
-.hung .art img:not(.photo) { padding: 8%; }
-.string { position: absolute; top: 0; left: calc(var(--h) * .19); width: calc(var(--h) * .44); height: calc(var(--h) * .13); }
-.string svg { width: 100%; height: 100%; }
-.string circle { fill: var(--ink); }
 .plaque { width: 6rem; margin-bottom: 1rem; padding: .5rem .6rem; border-radius: 3px; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
 
 #prompt-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .25rem; }
@@ -112,10 +77,11 @@ nav { position: sticky; bottom: 0; z-index: 1; display: flex; gap: .25rem; justi
 nav button { flex: 1; max-width: 9.5rem; min-height: 3.6rem; padding: .3rem 0; border: 0; border-radius: 14px; background: none; font-size: .95rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 nav button[aria-pressed=true] { background: #cfe3b6; }
 
-#winners { overflow-x: clip; text-align: center; }
+#winners { text-align: center; }
 #winners > h2 { margin-top: .75rem; }
-#winner-list li { margin-top: 1.75rem; overflow-wrap: anywhere; }
-#winner-list .stage { height: 16.5rem; margin: 0 -1.25rem .8rem; }
+#winner-list li { margin-top: 2.25rem; overflow-wrap: anywhere; }
+#winner-list button { display: block; width: fit-content; margin: 0 auto .8rem; padding: 0; border: 0; border-radius: 14px; background: none; }
+#winner-list img { max-width: 100%; max-height: 62vh; max-height: 62svh; border-radius: 14px; }
 #winner-list h3 { font-size: 1.05rem; }
 #winner-list .by { font-size: 1.6rem; line-height: 1.2; }
 #people { margin: .5rem -.5rem 0; }
@@ -163,7 +129,4 @@ button.box { border: 2px solid var(--ink); }
 @keyframes glide { from { translate: -22% 14%; } 50% { translate: 6% -12%; } to { translate: 28% 6%; } }
 @keyframes sway { from { rotate: -3deg; } to { rotate: 3.5deg; } }
 @keyframes drift { from { translate: -35%; rotate: -1.5deg; } to { translate: 35%; rotate: 1.5deg; } }
-@keyframes wind { from { translate: calc(var(--h) * 1.27); } }
-@keyframes slide-out { from { translate: -28%; rotate: -160deg; } }
-@keyframes settle { from { rotate: -7deg; } 35% { rotate: 4deg; } 65% { rotate: -2deg; } 85% { rotate: .8deg; } }
 @keyframes sending { to { opacity: .35; } }

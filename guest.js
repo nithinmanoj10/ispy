@@ -1,13 +1,11 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { $, el, connect, say, must, busy, loadGame, splitPrompt, photoUrl, quote, every } from './common.js';
 import { drawTabs, drawPhotos, view } from './gallery.js';
+import { look, drawn, record, string } from './frames.js';
 import { prepare } from './photo.js';
 
 const db = connect('ispy-guest');
 const uploads = new Map(); // prompt id -> { text, file, failed }
-// These prompts have their own frame and drawing. Any other gets the gallery frame and the next drawing.
-const looks = { 'movie still': ['film'], 'album cover': ['album', 'guitar'], 'accidental art': ['hung', 'rings'] };
-const drawings = ['leaf', 'dinner', 'guitar', 'cottage', 'rings'];
 let state, me, chosenPrompt, shown;
 let openPrompt; // id of the prompt on the big card
 let shownPrompt; // id of the prompt open in the gallery
@@ -67,16 +65,16 @@ function render() {
 
 // Once the host shows the winners there is nothing left to find, so they take the place of the prompts.
 function renderWinners() {
-  const { prompts, winners, revealed } = state;
+  const { winners, revealed } = state;
   const tab = name => document.querySelector(`[data-tab=${name}]`);
   const [on, off] = revealed ? ['winners', 'prompts'] : ['prompts', 'winners'];
   tab(on).hidden = false;
   tab(off).hidden = true;
   if (!$(off).hidden) tab(on).click();
   $('winner-list').replaceChildren(...(revealed ? winners : []).map(s => {
-    const piece = framed(prompts.findIndex(p => p.id === s.prompt_id), s, '', () => view(db, winners, s));
-    Object.assign(piece.querySelector('button'), { id: `winner-${s.path}`, ariaLabel: `See the photo by ${s.name} larger` });
-    return el('li', { className: 'fresh' }, el('div', { className: 'stage' }, piece), el('h3', { textContent: s.title }),
+    const photo = el('button', { id: `winner-${s.path}`, ariaLabel: `See the photo by ${s.name} larger`, onclick: () => view(db, winners, s) },
+      el('img', { src: photoUrl(db, s), alt: '' }));
+    return el('li', {}, photo, el('h3', { textContent: s.title }),
       el('p', { className: 'by', textContent: s.player_id === me ? `${s.name}, that's you!` : s.name }),
       ...(s.caption ? [el('q', { textContent: s.caption })] : []));
   }));
@@ -123,15 +121,11 @@ function renderPhotos() {
 
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-const look = i => looks[splitPrompt(state.prompts[i].title).name.toLowerCase()] ?? ['hung', drawings[i % 5]];
-const record = () => el('span', { className: 'record', innerHTML: '<svg viewBox="0 0 100 100" preserveAspectRatio="xMaxYMid" aria-hidden="true"><use href="#record"/></svg>' });
-const string = () => el('span', { className: 'string', innerHTML: '<svg viewBox="0 0 80 26" aria-hidden="true"><path d="M8 26 40 5l32 21"/><circle cx="40" cy="4" r="3"/></svg>' });
-
 // The photo, or a drawing until there is one, inside the object the prompt is about.
 function framed(i, done, suffix, onclick) {
-  const [kind, drawing] = look(i);
+  const [kind, drawing] = look(state.prompts, i);
   const image = done ? el('img', { className: 'photo', loading: 'lazy', src: photoUrl(db, done, suffix), alt: '' })
-    : drawing ? el('img', { src: `assets/art/${drawing}.webp`, alt: '' }) : el('span', { className: 'still' });
+    : drawn(drawing);
   const art = onclick
     ? el('button', { id: 'my-photo', className: 'art', ariaLabel: 'See your photo larger', onclick }, image)
     : el('span', { className: 'art' }, image);
